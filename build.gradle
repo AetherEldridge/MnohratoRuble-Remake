@@ -77,6 +77,7 @@ mixin {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+	mavenCentral( )
 	flatDir {
 		dir 'libs'
 	}
@@ -86,8 +87,10 @@ dependencies {
 	minecraft "net.minecraftforge:forge:1.20.1-47.4.20"
 	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 	
-	compileOnly files( "libs/minecraftgroovyconfig-0.3.build-all.jar" )
-	runtimeOnly files( "libs/minecraftgroovyconfig-0.3.build-all.jar" )
+	implementation "org.apache.groovy:groovy:6.0.0"
+	
+	compileOnly files( "libs/minecraftgroovyconfig-0.3.build.2-all.jar" )
+	runtimeOnly files( "libs/minecraftgroovyconfig-0.3.build.2-all.jar" )
 	
 	testImplementation platform( 'org.junit:junit-bom:6.0.0' )
 	testImplementation 'org.junit.jupiter:junit-jupiter'

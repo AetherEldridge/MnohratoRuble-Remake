@@ -38,7 +38,7 @@ public class MRTabs
 		"mnohrato_ruble_tab",
 		( ) -> CreativeModeTab
 			.builder( )
-			.icon( ( ) -> new ItemStack( MRItems.MONEY_ITEMS.get( MoneyItem.Denomination._5000 ).get( ) ) )
+			.icon( ( ) -> new ItemStack( MRItems.MONEY.get( MoneyItem.Denomination._5000 ).get( ) ) )
 			.displayItems( MnohratoRubleTabDisplay.INSTANCE )
 			.title( Component.translatable( "itemGroup.mnohratoruble.tab.main" ) )
 			.build( )

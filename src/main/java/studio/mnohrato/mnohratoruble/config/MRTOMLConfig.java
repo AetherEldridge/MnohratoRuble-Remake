@@ -27,7 +27,7 @@ import studio.mnohrato.mnohratoruble.MnohratoRuble;
 	modid = MnohratoRuble.MOD_ID,
 	bus = Mod.EventBusSubscriber.Bus.MOD
 )
-public class Config
+public class MRTOMLConfig
 {
 	private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder( );
 	

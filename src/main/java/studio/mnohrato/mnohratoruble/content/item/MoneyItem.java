@@ -24,6 +24,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
+import studio.mnohrato.mnohratoruble.config.MRGroovyConfig;
 
 import java.util.List;
 
@@ -54,6 +56,7 @@ public class MoneyItem extends Item
 	public void appendHoverText( @NotNull ItemStack stack, @Nullable Level level, @NotNull List< Component > tooltip, @NotNull TooltipFlag flag )
 	{
 		super.appendHoverText( stack, level, tooltip, flag );
+		if( !( Boolean )( ( GroovyConfigDocument )MRGroovyConfig.getConfig( ).getProperty( "tooltip" ) ).getProperty( "showOnMoney" ) ) return;
 		tooltip.add( Component.translatable( "tooltip.mnohratoruble.value", String.format( "%d", value * stack.getCount( ) ) ) );
 	}
 	

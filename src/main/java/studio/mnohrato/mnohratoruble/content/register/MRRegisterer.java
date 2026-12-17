@@ -25,6 +25,8 @@ public class MRRegisterer
 	{
 		MRItems.ITEMS.register( bus );
 		
+		MRContainers.CONTAINERS.register( bus );
+		
 		MRTabs.TABS.register( bus );
 	}
 }

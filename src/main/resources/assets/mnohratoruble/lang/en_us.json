@@ -2,5 +2,9 @@
   "itemGroup.mnohratoruble.tab.main": "Mnohrato Ruble",
 
   "item.mnohratoruble.money": "%s Mnohrato Ruble",
-  "tooltip.mnohratoruble.value": "Value: %s MHR"
+  "tooltip.mnohratoruble.value": "Value: %s MHR",
+
+  "item.mnohratoruble.money_chest": "Money Chest",
+  "container.mnohratoruble.money_chest": "Money Chest",
+  "tooltip.mnohratoruble.chest_total": "Value: %d"
 }

@@ -24,7 +24,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-import studio.mnohrato.mnohratoruble.config.Config;
+import studio.mnohrato.mnohratoruble.config.MRTOMLConfig;
 import studio.mnohrato.mnohratoruble.content.register.MRRegisterer;
 
 @Mod(
@@ -39,6 +39,6 @@ public class MnohratoRuble
 	{
 		IEventBus modEventBus = ctx.getModEventBus( );
 		MRRegisterer.register( modEventBus );
-		ctx.registerConfig( ModConfig.Type.COMMON, Config.spec( ) );
+		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ) );
 	}
 }
