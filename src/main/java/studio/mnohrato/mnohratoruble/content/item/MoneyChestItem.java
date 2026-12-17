@@ -109,7 +109,6 @@ public class MoneyChestItem extends Item
 		super.appendHoverText( stack, level, tooltip, flag );
 		if( !( Boolean )( ( GroovyConfigDocument )MRGroovyConfig.getConfig( ).getProperty( "tooltip" ) ).getProperty( "showOnMoneyChest" ) ) return;
 		int total = ( int )getTotalValue( stack );
-		tooltip.add( Component.translatable( "item.mnohratoruble.money_chest" ) );
 		if( total > 0 ) tooltip.add( Component.translatable( "tooltip.mnohratoruble.chest_total", String.format( "%d", total ) ) );
 	}
 	
