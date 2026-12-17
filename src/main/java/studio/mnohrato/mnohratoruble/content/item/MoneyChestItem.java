@@ -42,7 +42,6 @@ public class MoneyChestItem extends Item
 		
 		if( !level.isClientSide && hand == InteractionHand.MAIN_HAND )
 		{
-			// 将物品堆栈传递给容器构造方法
 			player.openMenu( new SimpleMenuProvider(
 				( containerId, playerInventory, player1 ) -> new MoneyChestContainer( containerId, playerInventory, itemstack ),
 				CHEST_TITLE
@@ -57,6 +56,27 @@ public class MoneyChestItem extends Item
 	public ICapabilityProvider initCapabilities( ItemStack stack, @Nullable CompoundTag nbt )
 	{
 		return new MoneyChestCapabilityProvider( stack );
+	}
+	
+	@Override
+	public void appendHoverText( @NotNull ItemStack stack, @Nullable Level level, @NotNull List< Component > tooltip, @NotNull TooltipFlag flag )
+	{
+		super.appendHoverText( stack, level, tooltip, flag );
+		if( !( Boolean )( ( GroovyConfigDocument )MRGroovyConfig.getConfig( ).getProperty( "tooltip" ) ).getProperty( "showOnMoneyChest" ) ) return;
+		int total = ( int )getTotalValue( stack ); if( total > 0 ) tooltip.add( Component.translatable( "tooltip.mnohratoruble.chest_total", String.format( "%d", total ) ) );
+	}
+	
+	public static double getTotalValue( @NotNull ItemStack stack )
+	{
+		return stack
+			.getCapability( ForgeCapabilities.ITEM_HANDLER )
+			.map( handler -> IntStream
+				.range( 0, handler.getSlots( ) )
+				.mapToObj( handler::getStackInSlot )
+				.filter( item -> item.getItem( ) instanceof MoneyItem )
+				.mapToDouble( item -> ( ( MoneyItem )item.getItem( ) ).getValue( ) * item.getCount( ) )
+				.sum( ) )
+			.orElse( 0.0 );
 	}
 	
 	private static class MoneyChestCapabilityProvider implements ICapabilityProvider
@@ -77,49 +97,26 @@ public class MoneyChestItem extends Item
 				@Override
 				protected void onContentsChanged( int slot )
 				{
-					super.onContentsChanged( slot );
-					saveToStack( stack );
+					super.onContentsChanged( slot ); saveToStack( stack );
 				}
 			};
 			
 			this.lazyOptional = LazyOptional.of( ( ) -> itemHandler );
 			
-			// 从NBT加载数据
 			if( stack.hasTag( ) && stack.getTag( ).contains( "Inventory" ) ) itemHandler.deserializeNBT( stack.getTag( ).getCompound( "Inventory" ) );
 		}
 		
 		private void saveToStack( @NotNull ItemStack stack )
 		{
-			CompoundTag tag = stack.getOrCreateTag( );
-			tag.put( "Inventory", itemHandler.serializeNBT( ) );
+			CompoundTag tag = stack.getOrCreateTag( ); tag.put( "Inventory", itemHandler.serializeNBT( ) );
 		}
 		
 		@NotNull
 		@Override
 		public < T > LazyOptional< T > getCapability( @NotNull net.minecraftforge.common.capabilities.Capability< T > cap, @Nullable Direction side )
 		{
-			if( cap == ForgeCapabilities.ITEM_HANDLER ) return lazyOptional.cast( );
-			return LazyOptional.empty( );
+			if( cap == ForgeCapabilities.ITEM_HANDLER ) return lazyOptional.cast( ); return LazyOptional.empty( );
 		}
 	}
 	
-	@Override
-	public void appendHoverText( @NotNull ItemStack stack, @Nullable Level level, @NotNull List< Component > tooltip, @NotNull TooltipFlag flag )
-	{
-		super.appendHoverText( stack, level, tooltip, flag );
-		if( !( Boolean )( ( GroovyConfigDocument )MRGroovyConfig.getConfig( ).getProperty( "tooltip" ) ).getProperty( "showOnMoneyChest" ) ) return;
-		int total = ( int )getTotalValue( stack );
-		if( total > 0 ) tooltip.add( Component.translatable( "tooltip.mnohratoruble.chest_total", String.format( "%d", total ) ) );
-	}
-	
-	public static double getTotalValue( @NotNull ItemStack stack )
-	{
-		return stack.getCapability( ForgeCapabilities.ITEM_HANDLER )
-			.map( handler -> IntStream.range( 0, handler.getSlots( ) )
-				.mapToObj( handler::getStackInSlot )
-				.filter( item -> item.getItem( ) instanceof MoneyItem )
-				.mapToDouble( item -> ( ( MoneyItem )item.getItem( ) ).getValue( ) * item.getCount( ) )
-				.sum( ) )
-			.orElse( 0.0 );
-	}
 }
