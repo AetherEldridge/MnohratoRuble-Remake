@@ -1,0 +1,13 @@
+.DS_Store
+.gradle
+build
+out/
+.idea
+*.iml
+.idea_modules/
+hs_err_pid*
+run
+draft/
+ref/
+run-data/
+src/generated/
