@@ -23,12 +23,16 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import studio.mnohrato.mnohratoruble.MnohratoRuble;
 
+import java.nio.file.Path;
+
 @Mod.EventBusSubscriber(
 	modid = MnohratoRuble.MOD_ID,
 	bus = Mod.EventBusSubscriber.Bus.MOD
 )
 public class MRTOMLConfig
 {
+	public static final Path PATH = Path.of( "%s/basic.toml".formatted( MnohratoRuble.MOD_ID ) );
+	
 	private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder( );
 	
 	private static final ForgeConfigSpec SPEC = BUILDER.build( );
@@ -40,5 +44,7 @@ public class MRTOMLConfig
 	
 	@SubscribeEvent
 	static void onLoad( ModConfigEvent event )
-	{ }
+	{
+		MRGroovyConfig.reload( );
+	}
 }

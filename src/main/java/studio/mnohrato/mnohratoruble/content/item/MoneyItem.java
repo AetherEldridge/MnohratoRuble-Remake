@@ -56,7 +56,6 @@ public class MoneyItem extends Item
 	public void appendHoverText( @NotNull ItemStack stack, @Nullable Level level, @NotNull List< Component > tooltip, @NotNull TooltipFlag flag )
 	{
 		super.appendHoverText( stack, level, tooltip, flag );
-		if( !( Boolean )( ( GroovyConfigDocument )MRGroovyConfig.getConfig( ).getProperty( "tooltip" ) ).getProperty( "showOnMoney" ) ) return;
 		tooltip.add( Component.translatable( "tooltip.mnohratoruble.value", String.format( "%d", value * stack.getCount( ) ) ) );
 	}
 	

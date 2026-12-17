@@ -39,6 +39,6 @@ public class MnohratoRuble
 	{
 		IEventBus modEventBus = ctx.getModEventBus( );
 		MRRegisterer.register( modEventBus );
-		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ) );
+		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ), MRTOMLConfig.PATH.toString( ) );
 	}
 }

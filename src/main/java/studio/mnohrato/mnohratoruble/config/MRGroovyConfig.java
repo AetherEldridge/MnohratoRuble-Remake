@@ -17,6 +17,8 @@
 
 package studio.mnohrato.mnohratoruble.config;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigSpec;
 import studio.mnohrato.mnohratoruble.MnohratoRuble;
@@ -25,7 +27,7 @@ import java.nio.file.Path;
 
 public class MRGroovyConfig
 {
-	private static final Path PATH = Path.of( "%s.cfg.groovy".formatted( MnohratoRuble.MOD_ID ) );
+	private static final Path PATH = Path.of( "%s/functions.cfg.groovy".formatted( MnohratoRuble.MOD_ID ) );
 	
 	private static final GroovyConfigSpec.Builder BUILDER;
 	private static final GroovyConfigSpec SPEC;
@@ -34,15 +36,8 @@ public class MRGroovyConfig
 	static
 	{
 		BUILDER = new GroovyConfigSpec.Builder( );
-		
-		BUILDER.push( "tooltip" );
-		BUILDER.define( "showOnMoney", true );
-		BUILDER.define( "showOnMoneyChest", true );
-		BUILDER.pop( );
-		
 		SPEC = BUILDER.build( );
 		SPEC.ensureFile( PATH );
-		config = SPEC.load( PATH );
 	}
 	
 	public static void reload( )
@@ -53,5 +48,24 @@ public class MRGroovyConfig
 	public static GroovyConfigDocument getConfig( )
 	{
 		return config;
+	}
+	
+	@Nullable
+	public static < T > T get( String property, @NotNull Class< T > clazz )
+	{
+		try
+		{
+			return clazz.cast( config.getProperty( property ) );
+		}
+		catch( ClassCastException ccEx )
+		{
+			return null;
+		}
+	}
+	
+	@Nullable
+	public static Object get( String property )
+	{
+		return config.getProperty( property );
 	}
 }
