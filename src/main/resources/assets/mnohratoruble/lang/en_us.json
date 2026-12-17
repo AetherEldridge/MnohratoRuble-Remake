@@ -29,5 +29,26 @@
   "message.mnohratoruble.trade.invalid": "Invalid trade request",
   "message.mnohratoruble.trade.not_enough_money": "Not enough money",
   "message.mnohratoruble.trade.inventory_full": "Inventory is full",
-  "message.mnohratoruble.trade.not_enough_items": "Not enough items to sell"
+  "message.mnohratoruble.trade.not_enough_items": "Not enough items to sell",
+
+  "command.mnohratoruble.yes": "yes",
+  "command.mnohratoruble.no": "no",
+  "command.mnohratoruble.save_failed": "Failed to write entries.json, see the log for details",
+  "command.mnohratoruble.reload.success": "Reloaded the trade table: %s entries",
+  "command.mnohratoruble.trade.added": "Added trade '%s' (%s, base price %s)",
+  "command.mnohratoruble.trade.removed": "Removed trade '%s'",
+  "command.mnohratoruble.trade.updated": "Updated trade '%s'",
+  "command.mnohratoruble.trade.price_updated": "Set the base price of trade '%s' to %s and reset its current price",
+  "command.mnohratoruble.trade.already_exists": "Trade '%s' already exists, use set to modify it",
+  "command.mnohratoruble.trade.not_found": "Trade '%s' does not exist",
+  "command.mnohratoruble.trade.no_nbt": "Trade '%s' has no NBT",
+  "command.mnohratoruble.trade.invalid_item": "'%s' is not a registered item",
+  "command.mnohratoruble.trade.invalid_nbt": "The NBT of trade '%s' could not be parsed",
+  "command.mnohratoruble.trade.invalid_price": "'%s' is not a valid base price; it must be a finite non-negative number",
+  "command.mnohratoruble.trade.list_empty": "There are no trade entries",
+  "command.mnohratoruble.trade.line": "%s: item=%s, basePrice=%s, canBuy=%s, canSell=%s, nbt=%s",
+  "command.mnohratoruble.prices.unavailable": "The market is not loaded or has no trade entries to update",
+  "command.mnohratoruble.prices.reset_all": "Reset the current price of %s trades to their base prices",
+  "command.mnohratoruble.prices.reset_one": "Reset the current price of trade '%s' to its base price",
+  "command.mnohratoruble.prices.updated": "Manually updated the prices of %s trades"
 }

@@ -29,5 +29,26 @@
   "message.mnohratoruble.trade.invalid": "无效的交易请求",
   "message.mnohratoruble.trade.not_enough_money": "货币不足",
   "message.mnohratoruble.trade.inventory_full": "物品栏已满",
-  "message.mnohratoruble.trade.not_enough_items": "可出售的物品不足"
+  "message.mnohratoruble.trade.not_enough_items": "可出售的物品不足",
+
+  "command.mnohratoruble.yes": "是",
+  "command.mnohratoruble.no": "否",
+  "command.mnohratoruble.save_failed": "写入 entries.json 失败，请查看日志",
+  "command.mnohratoruble.reload.success": "已重新加载交易表，共 %s 条交易",
+  "command.mnohratoruble.trade.added": "已添加交易条目 '%s'（%s，基准价格 %s）",
+  "command.mnohratoruble.trade.removed": "已移除交易条目 '%s'",
+  "command.mnohratoruble.trade.updated": "已修改交易条目 '%s'",
+  "command.mnohratoruble.trade.price_updated": "已将交易条目 '%s' 的基准价格设为 %s，当前价格已重置",
+  "command.mnohratoruble.trade.already_exists": "交易条目 '%s' 已存在，请使用 set 修改",
+  "command.mnohratoruble.trade.not_found": "交易条目 '%s' 不存在",
+  "command.mnohratoruble.trade.no_nbt": "交易条目 '%s' 没有 NBT",
+  "command.mnohratoruble.trade.invalid_item": "'%s' 不是已注册的物品",
+  "command.mnohratoruble.trade.invalid_nbt": "交易条目 '%s' 的 NBT 无法解析",
+  "command.mnohratoruble.trade.invalid_price": "基准价格 '%s' 无效，必须是有限的非负数",
+  "command.mnohratoruble.trade.list_empty": "当前没有任何交易条目",
+  "command.mnohratoruble.trade.line": "%s：物品=%s，基准价格=%s，可购买=%s，可出售=%s，NBT=%s",
+  "command.mnohratoruble.prices.unavailable": "市场尚未加载或没有可更新的交易条目",
+  "command.mnohratoruble.prices.reset_all": "已将 %s 条交易的当前价格重置为基准价格",
+  "command.mnohratoruble.prices.reset_one": "已将交易条目 '%s' 的当前价格重置为基准价格",
+  "command.mnohratoruble.prices.updated": "已手动更新 %s 条交易的价格"
 }

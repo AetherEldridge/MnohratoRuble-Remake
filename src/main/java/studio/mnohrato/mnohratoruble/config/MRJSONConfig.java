@@ -108,6 +108,70 @@ public class MRJSONConfig
 		}
 	}
 	
+	/**
+	 * Writes the current in-memory table back to entries.json.
+	 *
+	 * @return true when the file was written successfully
+	 */
+	public static synchronized boolean save( )
+	{
+		try
+		{
+			Path parent = PATH.getParent( );
+			if( parent != null ) Files.createDirectories( parent );
+			
+			FileConfig config = new FileConfig( );
+			config.trades = new LinkedHashMap<>( );
+			for( TradeEntry entry : entries.values( ) )
+			{
+				config.trades.put( entry.id( ), new EntryConfig( entry.item( ), entry.nbt( ), entry.basePrice( ), entry.canBuy( ), entry.canSell( ) ) );
+			}
+			
+			Files.writeString( PATH, GSON.toJson( config ), StandardCharsets.UTF_8 );
+			return true;
+		}
+		catch( IOException | RuntimeException ex )
+		{
+			MnohratoRuble.LOGGER.error( "Failed to save the trade table to {}", PATH, ex );
+			return false;
+		}
+	}
+	
+	/**
+	 * Adds or replaces a trade entry and makes the change visible to the market.
+	 *
+	 * @return the previous entry with the same id, or null when the id was unused
+	 */
+	@Nullable
+	public static synchronized TradeEntry putEntry( @NotNull TradeEntry entry )
+	{
+		Map< String, TradeEntry > updated = new LinkedHashMap<>( entries );
+		TradeEntry previous = updated.put( entry.id( ), entry );
+		entries = Collections.unmodifiableMap( updated );
+		return previous;
+	}
+	
+	/**
+	 * Removes a trade entry.
+	 *
+	 * @return the removed entry, or null when the id did not exist
+	 */
+	@Nullable
+	public static synchronized TradeEntry removeEntry( String id )
+	{
+		if( !entries.containsKey( id ) ) return null;
+		
+		Map< String, TradeEntry > updated = new LinkedHashMap<>( entries );
+		TradeEntry removed = updated.remove( id );
+		entries = Collections.unmodifiableMap( updated );
+		return removed;
+	}
+	
+	public static boolean hasEntry( String id )
+	{
+		return entries.containsKey( id );
+	}
+	
 	public static Map< String, TradeEntry > getEntries( )
 	{
 		return entries;

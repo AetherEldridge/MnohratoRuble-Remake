@@ -29,6 +29,7 @@ import studio.mnohrato.mnohratoruble.config.MRTOMLConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -56,28 +57,139 @@ public final class MarketManager
 		
 		data = server.overworld( ).getDataStorage( ).computeIfAbsent( MarketData::load, MarketData::new, DATA_NAME );
 		
-		boolean changed = false;
-		long now = server.overworld( ).getGameTime( );
-		for( MRJSONConfig.TradeEntry entry : MRJSONConfig.getEntries( ).values( ) )
-		{
-			if( !data.hasPrice( entry.id( ) ) )
-			{
-				data.setPrice( entry.id( ), entry.basePrice( ) );
-				changed = true;
-			}
-		}
+		syncEntries( );
+		
 		if( data.getLastUpdateGameTime( ) < 0L )
 		{
-			data.setLastUpdateGameTime( now );
-			changed = true;
+			data.setLastUpdateGameTime( server.overworld( ).getGameTime( ) );
+			data.setDirty( );
 		}
-		if( changed ) data.setDirty( );
 	}
 	
 	public static void stop( )
 	{
 		data = null;
 		server = null;
+	}
+	
+	/**
+	 * Brings the saved prices in line with entries.json: prices of removed trades are dropped and
+	 * trades without a saved price start at their base price.
+	 */
+	public static void syncEntries( )
+	{
+		MarketData current = data;
+		if( current == null ) return;
+		
+		Map< String, MRJSONConfig.TradeEntry > entries = MRJSONConfig.getEntries( );
+		boolean changed = false;
+		
+		for( String id : new ArrayList<>( current.getIds( ) ) )
+		{
+			if( !entries.containsKey( id ) )
+			{
+				current.removePrice( id );
+				changed = true;
+			}
+		}
+		for( MRJSONConfig.TradeEntry entry : entries.values( ) )
+		{
+			if( !current.hasPrice( entry.id( ) ) )
+			{
+				current.setPrice( entry.id( ), entry.basePrice( ) );
+				changed = true;
+			}
+		}
+		
+		if( changed ) current.setDirty( );
+	}
+	
+	/** Called after a trade entry was added at runtime. */
+	public static void onEntryAdded( @NotNull MRJSONConfig.TradeEntry entry )
+	{
+		MarketData current = data;
+		if( current == null ) return;
+		
+		current.setPrice( entry.id( ), entry.basePrice( ) );
+		current.setDirty( );
+	}
+	
+	/** Called after a trade entry was removed at runtime. */
+	public static void onEntryRemoved( String id )
+	{
+		MarketData current = data;
+		if( current == null ) return;
+		
+		if( current.hasPrice( id ) )
+		{
+			current.removePrice( id );
+			current.setDirty( );
+		}
+	}
+	
+	/** Called when the base price of an entry changed; the current price returns to the new base. */
+	public static void onBasePriceChanged( @NotNull MRJSONConfig.TradeEntry entry )
+	{
+		MarketData current = data;
+		if( current == null ) return;
+		
+		current.setPrice( entry.id( ), entry.basePrice( ) );
+		current.setDirty( );
+	}
+	
+	/**
+	 * Resets the current price of one trade to its base price.
+	 *
+	 * @return true when the entry exists and the price was reset
+	 */
+	public static boolean resetPrice( String id )
+	{
+		MarketData current = data;
+		MRJSONConfig.TradeEntry entry = MRJSONConfig.getEntry( id );
+		if( current == null || entry == null ) return false;
+		
+		current.setPrice( id, entry.basePrice( ) );
+		current.setDirty( );
+		return true;
+	}
+	
+	/**
+	 * Resets every current price to its base price and restarts the update timer.
+	 *
+	 * @return the number of prices that were reset
+	 */
+	public static int resetAllPrices( )
+	{
+		MarketData current = data;
+		MinecraftServer currentServer = server;
+		if( current == null || currentServer == null ) return 0;
+		
+		Map< String, MRJSONConfig.TradeEntry > entries = MRJSONConfig.getEntries( );
+		for( MRJSONConfig.TradeEntry entry : entries.values( ) )
+		{
+			current.setPrice( entry.id( ), entry.basePrice( ) );
+		}
+		current.setLastUpdateGameTime( currentServer.overworld( ).getGameTime( ) );
+		current.setDirty( );
+		return entries.size( );
+	}
+	
+	/**
+	 * Runs one price update immediately, independent of the configured interval, and restarts the
+	 * update timer.
+	 *
+	 * @return the number of trade entries that were updated
+	 */
+	public static int forceUpdate( )
+	{
+		MarketData current = data;
+		MinecraftServer currentServer = server;
+		if( current == null || currentServer == null ) return 0;
+		
+		updatePrices( 1.0D );
+		current.setLastUpdateGameTime( currentServer.overworld( ).getGameTime( ) );
+		current.setDirty( );
+		return MRJSONConfig.getEntries( ).size( );
 	}
 	
 	public static void tick( )

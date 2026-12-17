@@ -77,6 +77,11 @@ public class MarketData extends SavedData
 		prices.put( id, price );
 	}
 	
+	public void removePrice( String id )
+	{
+		prices.remove( id );
+	}
+	
 	public Set< String > getIds( )
 	{
 		return prices.keySet( );
