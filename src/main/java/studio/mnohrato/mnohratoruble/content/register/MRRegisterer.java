@@ -23,6 +23,8 @@ public class MRRegisterer
 {
 	public static void register( IEventBus bus )
 	{
+		MRBlocks.BLOCKS.register( bus );
+		
 		MRItems.ITEMS.register( bus );
 		
 		MRContainers.CONTAINERS.register( bus );

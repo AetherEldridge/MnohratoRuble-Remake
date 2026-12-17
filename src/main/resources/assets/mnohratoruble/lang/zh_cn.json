@@ -1,0 +1,33 @@
+{
+  "itemGroup.mnohratoruble.tab.main": "诺赫拉托卢布",
+
+  "item.mnohratoruble.money": "%s 诺赫拉托卢布",
+  "tooltip.mnohratoruble.value": "价值：%s MHR",
+
+  "item.mnohratoruble.money_chest": "钱箱",
+  "container.mnohratoruble.money_chest": "钱箱",
+  "tooltip.mnohratoruble.chest_total": "价值：%s",
+
+  "block.mnohratoruble.trading_table": "交易台",
+  "container.mnohratoruble.trading_table": "交易台",
+
+  "gui.mnohratoruble.search": "搜索",
+  "gui.mnohratoruble.buy": "购买",
+  "gui.mnohratoruble.sell": "出售",
+  "gui.mnohratoruble.unit_price": "价格：%s MHR",
+  "gui.mnohratoruble.total_price": "总价：%s MHR",
+  "gui.mnohratoruble.current_price": "当前价格：%s MHR",
+  "gui.mnohratoruble.no_selection": "请选择交易条目",
+  "gui.mnohratoruble.empty": "暂无交易条目",
+  "gui.mnohratoruble.can_buy_and_sell": "可买可卖",
+  "gui.mnohratoruble.can_buy": "仅可购买",
+  "gui.mnohratoruble.can_sell": "仅可出售",
+
+  "message.mnohratoruble.trade.purchase_success": "购买成功",
+  "message.mnohratoruble.trade.sell_success": "出售成功",
+  "message.mnohratoruble.trade.unavailable": "该交易不可用",
+  "message.mnohratoruble.trade.invalid": "无效的交易请求",
+  "message.mnohratoruble.trade.not_enough_money": "货币不足",
+  "message.mnohratoruble.trade.inventory_full": "物品栏已满",
+  "message.mnohratoruble.trade.not_enough_items": "可出售的物品不足"
+}

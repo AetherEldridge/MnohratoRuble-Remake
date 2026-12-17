@@ -18,6 +18,7 @@
 package studio.mnohrato.mnohratoruble.datagen.assets;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
@@ -41,7 +42,11 @@ public class MRItemModelGenerator extends ItemModelProvider
 	@Override
 	protected void registerModels( )
 	{
-		MRItems.ITEMS.getEntries( ).forEach( this::addTranslucent );
+		MRItems.ITEMS.getEntries( ).forEach( registry -> {
+			// Block items use the block model from src/main/resources instead of a flat item texture.
+			if( registry.get( ) instanceof BlockItem ) return;
+			this.addTranslucent( registry );
+		} );
 	}
 	
 	@SuppressWarnings(
@@ -52,6 +57,9 @@ public class MRItemModelGenerator extends ItemModelProvider
 		return itemModel( item, generated ).renderType( "translucent" );
 	}
 	
+	@SuppressWarnings(
+		value = "DataFlowIssue"
+	)
 	public ItemModelBuilder itemModel( @NotNull RegistryObject< ? > item, ModelFile modelFile )
 	{
 		return getBuilder( item.getId( ).getPath( ) ).parent( modelFile ).texture( "layer0", "item/" + item.getId( ).getPath( ) );

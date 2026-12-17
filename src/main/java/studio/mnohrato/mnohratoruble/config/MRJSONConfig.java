@@ -17,29 +17,185 @@
 
 package studio.mnohrato.mnohratoruble.config;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraftforge.fml.common.Mod;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import studio.mnohrato.mnohratoruble.MnohratoRuble;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-@Mod.EventBusSubscriber(
-	modid = MnohratoRuble.MOD_ID,
-	bus = Mod.EventBusSubscriber.Bus.MOD
-)
+/**
+ * The trade table. Unlike the TOML config it contains the list of goods the player may trade,
+ * so it is kept as JSON.
+ */
 public class MRJSONConfig
 {
-	private static final Path PATH = Path.of( "%s/entries.json".formatted( MnohratoRuble.MOD_ID ) );
+	public static final Path PATH = FMLPaths.CONFIGDIR.get( ).resolve( MnohratoRuble.MOD_ID ).resolve( "entries.json" );
 	
-	private static final Codec< MRJSONConfig > JSON_CONFIG_CODEC = RecordCodecBuilder.create( intance -> intance.group(
-		Codec.STRING.fieldOf( "placeholder" ).forGetter( i -> i.placeholder )
-	).apply( intance, MRJSONConfig::new ) );
+	private static final Gson GSON = new GsonBuilder( ).setPrettyPrinting( ).disableHtmlEscaping( ).create( );
 	
-	public MRJSONConfig( String placeholder )
+	private static volatile Map< String, TradeEntry > entries = Map.of( );
+	
+	static
 	{
-		this.placeholder = placeholder;
+		reload( );
 	}
 	
-	private String placeholder = "Meaningless placeholder, just to prevent compilation errors for now";
+	public static synchronized void reload( )
+	{
+		try
+		{
+			Path parent = PATH.getParent( );
+			if( parent != null ) Files.createDirectories( parent );
+			if( Files.notExists( PATH ) ) Files.writeString( PATH, GSON.toJson( createDefault( ) ), StandardCharsets.UTF_8 );
+			
+			String json = Files.readString( PATH, StandardCharsets.UTF_8 );
+			FileConfig fileConfig = GSON.fromJson( json, FileConfig.class );
+			
+			Map< String, TradeEntry > loaded = new LinkedHashMap<>( );
+			if( fileConfig != null && fileConfig.trades != null )
+			{
+				for( Map.Entry< String, EntryConfig > entry : fileConfig.trades.entrySet( ) )
+				{
+					String id = entry.getKey( );
+					EntryConfig value = entry.getValue( );
+					
+					if( value == null || value.item == null || value.item.isBlank( ) )
+					{
+						MnohratoRuble.LOGGER.warn( "Skipping trade entry '{}': the item field is missing", id );
+						continue;
+					}
+					
+					if( ResourceLocation.tryParse( value.item ) == null )
+					{
+						MnohratoRuble.LOGGER.warn( "Skipping trade entry '{}': '{}' is not a valid item id", id, value.item );
+						continue;
+					}
+					
+					double basePrice = value.basePrice != null ? value.basePrice : 0.0D;
+					if( !Double.isFinite( basePrice ) || basePrice < 0.0D )
+					{
+						MnohratoRuble.LOGGER.warn( "Skipping trade entry '{}': basePrice must be a finite non-negative number", id );
+						continue;
+					}
+					
+					boolean canBuy = value.canBuy == null || value.canBuy;
+					boolean canSell = value.canSell == null || value.canSell;
+					
+					loaded.put( id, new TradeEntry( id, value.item, value.nbt, basePrice, canBuy, canSell ) );
+				}
+			}
+			
+			entries = Collections.unmodifiableMap( loaded );
+		}
+		catch( IOException | RuntimeException ex )
+		{
+			MnohratoRuble.LOGGER.error( "Failed to load the trade table from {}", PATH, ex );
+		}
+	}
+	
+	public static Map< String, TradeEntry > getEntries( )
+	{
+		return entries;
+	}
+	
+	@Nullable
+	public static TradeEntry getEntry( String id )
+	{
+		return entries.get( id );
+	}
+	
+	@NotNull
+	private static FileConfig createDefault( )
+	{
+		FileConfig config = new FileConfig( );
+		config.trades = new LinkedHashMap<>( );
+		
+		config.trades.put( "diamond", new EntryConfig( "minecraft:diamond", null, 100.0D, true, true ) );
+		config.trades.put( "emerald", new EntryConfig( "minecraft:emerald", null, 50.0D, true, true ) );
+		config.trades.put( "gold_ingot", new EntryConfig( "minecraft:gold_ingot", null, 20.0D, true, true ) );
+		config.trades.put( "iron_ingot", new EntryConfig( "minecraft:iron_ingot", null, 10.0D, true, true ) );
+		config.trades.put( "netherite_ingot", new EntryConfig( "minecraft:netherite_ingot", null, 1000.0D, true, true ) );
+		config.trades.put( "sharpness_book", new EntryConfig(
+			"minecraft:enchanted_book",
+			"{\"Enchantments\":[{\"id\":\"minecraft:sharpness\",\"lvl\":5s}]}",
+			500.0D,
+			true,
+			true
+		) );
+		
+		return config;
+	}
+	
+	public record TradeEntry(
+		String id,
+		String item,
+		@Nullable String nbt,
+		double basePrice,
+		boolean canBuy,
+		boolean canSell
+	)
+	{
+		@NotNull
+		public ItemStack createStack( )
+		{
+			ResourceLocation location = ResourceLocation.tryParse( item );
+			if( location == null ) return ItemStack.EMPTY;
+			
+			Item itemObject = ForgeRegistries.ITEMS.getValue( location );
+			if( itemObject == null ) return ItemStack.EMPTY;
+			
+			ItemStack stack = new ItemStack( itemObject );
+			if( nbt != null && !nbt.isBlank( ) )
+			{
+				try
+				{
+					stack.setTag( TagParser.parseTag( nbt ) );
+				}
+				catch( CommandSyntaxException ex )
+				{
+					MnohratoRuble.LOGGER.error( "Failed to parse the NBT of trade entry '{}': {}", id, nbt, ex );
+					return ItemStack.EMPTY;
+				}
+			}
+			return stack;
+		}
+	}
+	
+	private static class FileConfig
+	{
+		Map< String, EntryConfig > trades;
+	}
+	
+	private static class EntryConfig
+	{
+		String item;
+		String nbt;
+		Double basePrice;
+		Boolean canBuy;
+		Boolean canSell;
+		
+		EntryConfig( String item, @Nullable String nbt, double basePrice, boolean canBuy, boolean canSell )
+		{
+			this.item = item;
+			this.nbt = nbt;
+			this.basePrice = basePrice;
+			this.canBuy = canBuy;
+			this.canSell = canSell;
+		}
+	}
 }

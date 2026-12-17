@@ -18,6 +18,7 @@
 package studio.mnohrato.mnohratoruble.screen;
 
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -27,7 +28,8 @@ import studio.mnohrato.mnohratoruble.content.register.MRContainers;
 
 @Mod.EventBusSubscriber(
 	modid = MnohratoRuble.MOD_ID,
-	bus = Mod.EventBusSubscriber.Bus.MOD
+	bus = Mod.EventBusSubscriber.Bus.MOD,
+	value = Dist.CLIENT
 )
 public class MRScreenEvents
 {
@@ -37,6 +39,7 @@ public class MRScreenEvents
 		event.enqueueWork( ( ) -> {
 			// Screens register
 			MenuScreens.register( MRContainers.MONEY_CHEST.get( ), MoneyChestScreen::new );
+			MenuScreens.register( MRContainers.TRADING_TABLE.get( ), TradingTableScreen::new );
 		} );
 	}
 }

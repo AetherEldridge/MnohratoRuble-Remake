@@ -6,5 +6,28 @@
 
   "item.mnohratoruble.money_chest": "Money Chest",
   "container.mnohratoruble.money_chest": "Money Chest",
-  "tooltip.mnohratoruble.chest_total": "Value: %d"
+  "tooltip.mnohratoruble.chest_total": "Value: %s",
+
+  "block.mnohratoruble.trading_table": "Trading Table",
+  "container.mnohratoruble.trading_table": "Trading Table",
+
+  "gui.mnohratoruble.search": "Search",
+  "gui.mnohratoruble.buy": "Buy",
+  "gui.mnohratoruble.sell": "Sell",
+  "gui.mnohratoruble.unit_price": "Price: %s MHR",
+  "gui.mnohratoruble.total_price": "Total: %s MHR",
+  "gui.mnohratoruble.current_price": "Current price: %s MHR",
+  "gui.mnohratoruble.no_selection": "Select a trade",
+  "gui.mnohratoruble.empty": "No trades available",
+  "gui.mnohratoruble.can_buy_and_sell": "Buy and sell",
+  "gui.mnohratoruble.can_buy": "Buy only",
+  "gui.mnohratoruble.can_sell": "Sell only",
+
+  "message.mnohratoruble.trade.purchase_success": "Purchase successful",
+  "message.mnohratoruble.trade.sell_success": "Sale successful",
+  "message.mnohratoruble.trade.unavailable": "This trade is not available",
+  "message.mnohratoruble.trade.invalid": "Invalid trade request",
+  "message.mnohratoruble.trade.not_enough_money": "Not enough money",
+  "message.mnohratoruble.trade.inventory_full": "Inventory is full",
+  "message.mnohratoruble.trade.not_enough_items": "Not enough items to sell"
 }

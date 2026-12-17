@@ -17,32 +17,45 @@
 
 package studio.mnohrato.mnohratoruble.config;
 
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigSpec;
+import studio.mnohrato.minecraftgroovyconfig.cfgio.Action;
 import studio.mnohrato.mnohratoruble.MnohratoRuble;
 
 import java.nio.file.Path;
 
 public class MRGroovyConfig
 {
-	private static final Path PATH = Path.of( "%s/functions.cfg.groovy".formatted( MnohratoRuble.MOD_ID ) );
+	public static final Path PATH = FMLPaths.CONFIGDIR.get( ).resolve( MnohratoRuble.MOD_ID ).resolve( "functions.cfg.groovy" );
 	
-	private static final GroovyConfigSpec.Builder BUILDER;
 	private static final GroovyConfigSpec SPEC;
-	private static GroovyConfigDocument config;
+	
+	private static volatile GroovyConfigDocument config;
 	
 	static
 	{
-		BUILDER = new GroovyConfigSpec.Builder( );
-		SPEC = BUILDER.build( );
+		GroovyConfigSpec.Builder builder = new GroovyConfigSpec.Builder( );
+		// Write the function using the DSL's action { ... } form so reading the file back yields an
+		// Action that still remembers its source code (and can therefore be written back).
+		builder.defineRaw( "priceModel", Action.of( PriceModelDefaults.SOURCE ), "action " + PriceModelDefaults.SOURCE );
+		SPEC = builder.build( );
 		SPEC.ensureFile( PATH );
+		reload( );
 	}
 	
-	public static void reload( )
+	public static synchronized void reload( )
 	{
-		config = SPEC.load( PATH );
+		try
+		{
+			config = SPEC.load( PATH );
+		}
+		catch( RuntimeException ex )
+		{
+			MnohratoRuble.LOGGER.error( "Failed to load the Groovy function config {}", PATH, ex );
+		}
 	}
 	
 	public static GroovyConfigDocument getConfig( )
@@ -53,9 +66,12 @@ public class MRGroovyConfig
 	@Nullable
 	public static < T > T get( String property, @NotNull Class< T > clazz )
 	{
+		Object value = get( property );
+		if( value == null ) return null;
+		
 		try
 		{
-			return clazz.cast( config.getProperty( property ) );
+			return clazz.cast( value );
 		}
 		catch( ClassCastException ccEx )
 		{
@@ -66,6 +82,16 @@ public class MRGroovyConfig
 	@Nullable
 	public static Object get( String property )
 	{
-		return config.getProperty( property );
+		GroovyConfigDocument document = config;
+		if( document == null ) return null;
+		
+		return document.get( property );
+	}
+	
+	@Nullable
+	public static Action getPriceModel( )
+	{
+		Object value = get( "priceModel" );
+		return value instanceof Action action ? action : null;
 	}
 }

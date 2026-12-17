@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import studio.mnohrato.mnohratoruble.config.MRTOMLConfig;
 import studio.mnohrato.mnohratoruble.content.register.MRRegisterer;
+import studio.mnohrato.mnohratoruble.network.MRNetwork;
 
 @Mod(
 	value = MnohratoRuble.MOD_ID
@@ -33,12 +34,13 @@ import studio.mnohrato.mnohratoruble.content.register.MRRegisterer;
 public class MnohratoRuble
 {
 	public static final String MOD_ID = "mnohratoruble";
-	private static final Logger LOGGER = LogUtils.getLogger( );
+	public static final Logger LOGGER = LogUtils.getLogger( );
 	
 	public MnohratoRuble( @NotNull FMLJavaModLoadingContext ctx )
 	{
 		IEventBus modEventBus = ctx.getModEventBus( );
 		MRRegisterer.register( modEventBus );
-		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ), MRTOMLConfig.PATH.toString( ) );
+		MRNetwork.register( );
+		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ), MRTOMLConfig.PATH );
 	}
 }

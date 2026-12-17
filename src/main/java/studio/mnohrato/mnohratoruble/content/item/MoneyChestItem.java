@@ -17,8 +17,6 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
-import studio.mnohrato.mnohratoruble.config.MRGroovyConfig;
 import studio.mnohrato.mnohratoruble.content.container.MoneyChestContainer;
 
 import java.util.List;

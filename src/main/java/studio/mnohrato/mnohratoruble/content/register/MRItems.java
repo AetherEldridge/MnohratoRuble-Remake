@@ -17,6 +17,7 @@
 
 package studio.mnohrato.mnohratoruble.content.register;
 
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -34,8 +35,10 @@ public class MRItems
 	public static final DeferredRegister< Item > ITEMS = MRBuild.dr( ForgeRegistries.ITEMS );
 	
 	public static final Map< MoneyItem.Denomination, RegistryObject< MoneyItem > > MONEY = regMoney( );
-	public static final RegistryObject< MoneyChestItem > MONEY_CHEST = ITEMS.register(
-		"money_chest", MoneyChestItem::new
+	public static final RegistryObject< MoneyChestItem > MONEY_CHEST = ITEMS.register( "money_chest", MoneyChestItem::new );
+	public static final RegistryObject< BlockItem > TRADING_TABLE = ITEMS.register(
+		"trading_table",
+		( ) -> new BlockItem( MRBlocks.TRADING_TABLE.get( ), new Item.Properties( ) )
 	);
 	
 	@NotNull

@@ -24,8 +24,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
-import studio.mnohrato.mnohratoruble.config.MRGroovyConfig;
 
 import java.util.List;
 
@@ -61,19 +59,15 @@ public class MoneyItem extends Item
 	
 	public enum Denomination
 	{
-		_1,
-		_2,
-		_5,
-		_10,
-		_20,
-		_50,
-		_100,
-		_200,
-		_500,
-		_1000,
-		_2000,
-		_5000;
+		_1, _2, _5, _10, _20, _50, _100, _200, _500, _1000, _2000, _5000;
 		
 		public final int value = Integer.parseInt( name( ).substring( 1 ) );
+		
+		@Nullable
+		public static Denomination byValue( int value )
+		{
+			for( Denomination denomination : values( ) ) if( denomination.value == value ) return denomination;
+			return null;
+		}
 	}
 }
