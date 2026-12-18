@@ -56,17 +56,24 @@ import java.util.Locale;
 )
 public class MRCommand
 {
-	private static final SuggestionProvider< CommandSourceStack > TRADE_ID_SUGGESTIONS = ( context, builder ) ->
-		SharedSuggestionProvider.suggest( MRJSONConfig.getEntries( ).keySet( ), builder );
+	private static final SuggestionProvider< CommandSourceStack > TRADE_ID_SUGGESTIONS = ( context, builder ) -> SharedSuggestionProvider.suggest(
+		MRJSONConfig
+			.getEntries( )
+			.keySet( ), builder
+	);
 	
-	private static final SuggestionProvider< CommandSourceStack > ITEM_ID_SUGGESTIONS = ( context, builder ) ->
-		SharedSuggestionProvider.suggest( ForgeRegistries.ITEMS.getKeys( ).stream( ).map( ResourceLocation::toString ).toList( ), builder );
+	private static final SuggestionProvider< CommandSourceStack > ITEM_ID_SUGGESTIONS = ( context, builder ) -> SharedSuggestionProvider.suggest(
+		ForgeRegistries.ITEMS
+			.getKeys( )
+			.stream( )
+			.map( ResourceLocation::toString )
+			.toList( ), builder
+	);
 	
 	@SubscribeEvent
 	public static void onRegisterCommand( @NotNull RegisterCommandsEvent event )
 	{
-		LiteralArgumentBuilder< CommandSourceStack > root = Commands.literal( "mnohratoruble" )
-			.requires( src -> src.hasPermission( 2 ) );
+		LiteralArgumentBuilder< CommandSourceStack > root = Commands.literal( "mnohratoruble" ).requires( src -> src.hasPermission( 2 ) );
 		
 		RequiredArgumentBuilder< CommandSourceStack, String > addNbt = Commands.argument( "nbt", StringArgumentType.greedyString( ) );
 		addNbt.executes( context -> addTrade(
@@ -77,12 +84,7 @@ public class MRCommand
 		) );
 		
 		RequiredArgumentBuilder< CommandSourceStack, Boolean > addCanSell = Commands.argument( "canSell", BoolArgumentType.bool( ) );
-		addCanSell.executes( context -> addTrade(
-			context,
-			BoolArgumentType.getBool( context, "canBuy" ),
-			BoolArgumentType.getBool( context, "canSell" ),
-			null
-		) );
+		addCanSell.executes( context -> addTrade( context, BoolArgumentType.getBool( context, "canBuy" ), BoolArgumentType.getBool( context, "canSell" ), null ) );
 		addCanSell.then( addNbt );
 		
 		RequiredArgumentBuilder< CommandSourceStack, Boolean > addCanBuy = Commands.argument( "canBuy", BoolArgumentType.bool( ) );
@@ -92,8 +94,7 @@ public class MRCommand
 		addPrice.executes( context -> addTrade( context, true, true, null ) );
 		addPrice.then( addCanBuy );
 		
-		RequiredArgumentBuilder< CommandSourceStack, ResourceLocation > addItem = Commands.argument( "item", ResourceLocationArgument.id( ) )
-			.suggests( ITEM_ID_SUGGESTIONS );
+		RequiredArgumentBuilder< CommandSourceStack, ResourceLocation > addItem = Commands.argument( "item", ResourceLocationArgument.id( ) ).suggests( ITEM_ID_SUGGESTIONS );
 		addItem.then( addPrice );
 		
 		RequiredArgumentBuilder< CommandSourceStack, String > addId = Commands.argument( "id", StringArgumentType.word( ) );
@@ -103,38 +104,29 @@ public class MRCommand
 		add.then( addId );
 		
 		LiteralArgumentBuilder< CommandSourceStack > remove = Commands.literal( "remove" );
-		remove.then( Commands.argument( "id", StringArgumentType.word( ) )
-			.suggests( TRADE_ID_SUGGESTIONS )
-			.executes( MRCommand::removeTrade ) );
+		remove.then( Commands.argument( "id", StringArgumentType.word( ) ).suggests( TRADE_ID_SUGGESTIONS ).executes( MRCommand::removeTrade ) );
 		
 		LiteralArgumentBuilder< CommandSourceStack > set = Commands.literal( "set" );
-		RequiredArgumentBuilder< CommandSourceStack, String > setId = Commands.argument( "id", StringArgumentType.word( ) )
-			.suggests( TRADE_ID_SUGGESTIONS );
+		RequiredArgumentBuilder< CommandSourceStack, String > setId = Commands.argument( "id", StringArgumentType.word( ) ).suggests( TRADE_ID_SUGGESTIONS );
 		
 		LiteralArgumentBuilder< CommandSourceStack > setItem = Commands.literal( "item" );
-		setItem.then( Commands.argument( "item", ResourceLocationArgument.id( ) )
-			.suggests( ITEM_ID_SUGGESTIONS )
-			.executes( MRCommand::setItem ) );
+		setItem.then( Commands.argument( "item", ResourceLocationArgument.id( ) ).suggests( ITEM_ID_SUGGESTIONS ).executes( MRCommand::setItem ) );
 		setId.then( setItem );
 		
 		LiteralArgumentBuilder< CommandSourceStack > setPrice = Commands.literal( "price" );
-		setPrice.then( Commands.argument( "basePrice", DoubleArgumentType.doubleArg( 0.0D ) )
-			.executes( MRCommand::setBasePrice ) );
+		setPrice.then( Commands.argument( "basePrice", DoubleArgumentType.doubleArg( 0.0D ) ).executes( MRCommand::setBasePrice ) );
 		setId.then( setPrice );
 		
 		LiteralArgumentBuilder< CommandSourceStack > setBuy = Commands.literal( "buy" );
-		setBuy.then( Commands.argument( "value", BoolArgumentType.bool( ) )
-			.executes( context -> setBuyable( context, true ) ) );
+		setBuy.then( Commands.argument( "value", BoolArgumentType.bool( ) ).executes( context -> setBuyable( context, true ) ) );
 		setId.then( setBuy );
 		
 		LiteralArgumentBuilder< CommandSourceStack > setSell = Commands.literal( "sell" );
-		setSell.then( Commands.argument( "value", BoolArgumentType.bool( ) )
-			.executes( context -> setBuyable( context, false ) ) );
+		setSell.then( Commands.argument( "value", BoolArgumentType.bool( ) ).executes( context -> setBuyable( context, false ) ) );
 		setId.then( setSell );
 		
 		LiteralArgumentBuilder< CommandSourceStack > setNbt = Commands.literal( "nbt" );
-		setNbt.then( Commands.argument( "nbt", StringArgumentType.greedyString( ) )
-			.executes( MRCommand::setNbt ) );
+		setNbt.then( Commands.argument( "nbt", StringArgumentType.greedyString( ) ).executes( MRCommand::setNbt ) );
 		setId.then( setNbt );
 		
 		LiteralArgumentBuilder< CommandSourceStack > clearNbt = Commands.literal( "clear_nbt" );
@@ -145,9 +137,7 @@ public class MRCommand
 		
 		LiteralArgumentBuilder< CommandSourceStack > list = Commands.literal( "list" );
 		list.executes( MRCommand::listTrades );
-		list.then( Commands.argument( "id", StringArgumentType.word( ) )
-			.suggests( TRADE_ID_SUGGESTIONS )
-			.executes( MRCommand::listTrade ) );
+		list.then( Commands.argument( "id", StringArgumentType.word( ) ).suggests( TRADE_ID_SUGGESTIONS ).executes( MRCommand::listTrade ) );
 		
 		LiteralArgumentBuilder< CommandSourceStack > reload = Commands.literal( "reload" );
 		reload.executes( MRCommand::reload );
@@ -162,9 +152,7 @@ public class MRCommand
 		LiteralArgumentBuilder< CommandSourceStack > prices = Commands.literal( "prices" );
 		LiteralArgumentBuilder< CommandSourceStack > reset = Commands.literal( "reset" );
 		reset.executes( MRCommand::resetAllPrices );
-		reset.then( Commands.argument( "id", StringArgumentType.word( ) )
-			.suggests( TRADE_ID_SUGGESTIONS )
-			.executes( MRCommand::resetOnePrice ) );
+		reset.then( Commands.argument( "id", StringArgumentType.word( ) ).suggests( TRADE_ID_SUGGESTIONS ).executes( MRCommand::resetOnePrice ) );
 		LiteralArgumentBuilder< CommandSourceStack > update = Commands.literal( "update" );
 		update.executes( MRCommand::updatePrices );
 		prices.then( reset );
@@ -176,37 +164,22 @@ public class MRCommand
 		event.getDispatcher( ).register( root );
 	}
 	
-	private static int addTrade(
-		@NotNull CommandContext< CommandSourceStack > context,
-		boolean canBuy,
-		boolean canSell,
-		@Nullable String rawNbt
-	)
+	private static int addTrade( @NotNull CommandContext< CommandSourceStack > context, boolean canBuy, boolean canSell, @Nullable String rawNbt )
 	{
 		CommandSourceStack source = context.getSource( );
 		String id = StringArgumentType.getString( context, "id" );
 		
-		if( MRJSONConfig.hasEntry( id ) )
-		{
-			return fail( source, "command.mnohratoruble.trade.already_exists", id );
-		}
+		if( MRJSONConfig.hasEntry( id ) ) return fail( source, "command.mnohratoruble.trade.already_exists", id );
 		
 		ResourceLocation itemId = ResourceLocationArgument.getId( context, "item" );
-		if( !isValidItem( itemId ) )
-		{
-			return fail( source, "command.mnohratoruble.trade.invalid_item", itemId.toString( ) );
-		}
 		
-		if( !isValidNbt( rawNbt ) )
-		{
-			return fail( source, "command.mnohratoruble.trade.invalid_nbt", id );
-		}
+		if( !isValidItem( itemId ) ) return fail( source, "command.mnohratoruble.trade.invalid_item", itemId.toString( ) );
+		if( !isValidNbt( rawNbt ) ) return fail( source, "command.mnohratoruble.trade.invalid_nbt", id );
 		
 		double basePrice = DoubleArgumentType.getDouble( context, "basePrice" );
-		if( !Double.isFinite( basePrice ) || basePrice < 0.0D )
-		{
-			return fail( source, "command.mnohratoruble.trade.invalid_price", Double.toString( basePrice ) );
-		}
+		
+		if( !Double.isFinite( basePrice ) || basePrice < 0.0D ) return fail( source, "command.mnohratoruble.trade.invalid_price", Double.toString( basePrice ) );
+		
 		String nbt = normalizeNbt( rawNbt );
 		MRJSONConfig.TradeEntry entry = new MRJSONConfig.TradeEntry( id, itemId.toString( ), nbt, basePrice, canBuy, canSell );
 		
@@ -215,14 +188,7 @@ public class MRCommand
 		
 		if( !MRJSONConfig.save( ) ) return saveFailed( source );
 		
-		source.sendSuccess(
-			( ) -> Component.translatable(
-				"command.mnohratoruble.trade.added",
-				id,
-				itemId.toString( ),
-				formatPrice( basePrice )
-			), true
-		);
+		source.sendSuccess( ( ) -> Component.translatable( "command.mnohratoruble.trade.added", id, itemId.toString( ), formatPrice( basePrice ) ), true );
 		return 1;
 	}
 	
@@ -271,31 +237,15 @@ public class MRCommand
 		if( existing == null ) return fail( source, "command.mnohratoruble.trade.not_found", id );
 		
 		double basePrice = DoubleArgumentType.getDouble( context, "basePrice" );
-		if( !Double.isFinite( basePrice ) || basePrice < 0.0D )
-		{
-			return fail( source, "command.mnohratoruble.trade.invalid_price", Double.toString( basePrice ) );
-		}
-		MRJSONConfig.TradeEntry updated = new MRJSONConfig.TradeEntry(
-			existing.id( ),
-			existing.item( ),
-			existing.nbt( ),
-			basePrice,
-			existing.canBuy( ),
-			existing.canSell( )
-		);
+		if( !Double.isFinite( basePrice ) || basePrice < 0.0D ) return fail( source, "command.mnohratoruble.trade.invalid_price", Double.toString( basePrice ) );
+		MRJSONConfig.TradeEntry updated = new MRJSONConfig.TradeEntry( existing.id( ), existing.item( ), existing.nbt( ), basePrice, existing.canBuy( ), existing.canSell( ) );
 		
 		MRJSONConfig.putEntry( updated );
 		MarketManager.onBasePriceChanged( updated );
 		
 		if( !MRJSONConfig.save( ) ) return saveFailed( source );
 		
-		source.sendSuccess(
-			( ) -> Component.translatable(
-				"command.mnohratoruble.trade.price_updated",
-				id,
-				formatPrice( basePrice )
-			), true
-		);
+		source.sendSuccess( ( ) -> Component.translatable( "command.mnohratoruble.trade.price_updated", id, formatPrice( basePrice ) ), true );
 		return 1;
 	}
 	
@@ -347,14 +297,7 @@ public class MRCommand
 		if( existing == null ) return fail( source, "command.mnohratoruble.trade.not_found", id );
 		if( existing.nbt( ) == null ) return fail( source, "command.mnohratoruble.trade.no_nbt", id );
 		
-		MRJSONConfig.TradeEntry updated = new MRJSONConfig.TradeEntry(
-			existing.id( ),
-			existing.item( ),
-			null,
-			existing.basePrice( ),
-			existing.canBuy( ),
-			existing.canSell( )
-		);
+		MRJSONConfig.TradeEntry updated = new MRJSONConfig.TradeEntry( existing.id( ), existing.item( ), null, existing.basePrice( ), existing.canBuy( ), existing.canSell( ) );
 		return commitUpdate( source, updated );
 	}
 	
@@ -377,10 +320,7 @@ public class MRCommand
 			count++;
 		}
 		
-		if( count == 0 )
-		{
-			source.sendSuccess( ( ) -> Component.translatable( "command.mnohratoruble.trade.list_empty" ), false );
-		}
+		if( count == 0 ) source.sendSuccess( ( ) -> Component.translatable( "command.mnohratoruble.trade.list_empty" ), false );
 		return count;
 	}
 	
@@ -427,10 +367,7 @@ public class MRCommand
 	{
 		CommandSourceStack source = context.getSource( );
 		int count = MarketManager.resetAllPrices( );
-		if( count == 0 )
-		{
-			return fail( source, "command.mnohratoruble.prices.unavailable" );
-		}
+		if( count == 0 ) return fail( source, "command.mnohratoruble.prices.unavailable" );
 		
 		source.sendSuccess( ( ) -> Component.translatable( "command.mnohratoruble.prices.reset_all", count ), true );
 		return count;

@@ -242,14 +242,8 @@ public final class MarketManager
 				try
 				{
 					Object result = priceModel.call( context );
-					if( result instanceof Number number && Double.isFinite( number.doubleValue( ) ) )
-					{
-						nextPrice = number.doubleValue( );
-					}
-					else
-					{
-						MnohratoRuble.LOGGER.warn( "The price model returned an invalid value for '{}': {}", entry.id( ), result );
-					}
+					if( result instanceof Number number && Double.isFinite( number.doubleValue( ) ) ) nextPrice = number.doubleValue( );
+					else MnohratoRuble.LOGGER.warn( "The price model returned an invalid value for '{}': {}", entry.id( ), result );
 				}
 				catch( RuntimeException ex )
 				{
@@ -319,4 +313,21 @@ public final class MarketManager
 	{
 		return MRJSONConfig.getEntry( id );
 	}
+	
+	/**
+	 * The inputs passed to the {@code priceModel} closure in {@code functions.cfg.groovy}. The getters
+	 * are intentionally simple so the closure can read them as Groovy properties, for example
+	 * {@code context.currentPrice}.
+	 */
+	public static record PriceUpdateContext(
+		String tradeId,
+		double currentPrice,
+		double meanPrice,
+		double variance,
+		double meanReversion,
+		double deltaTime,
+		double minimumPrice,
+		Random random
+	)
+	{ }
 }

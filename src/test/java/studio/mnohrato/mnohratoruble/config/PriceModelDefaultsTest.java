@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigDocument;
 import studio.mnohrato.minecraftgroovyconfig.api.GroovyConfigSpec;
 import studio.mnohrato.minecraftgroovyconfig.cfgio.Action;
-import studio.mnohrato.mnohratoruble.market.PriceUpdateContext;
+import studio.mnohrato.mnohratoruble.market.MarketManager;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,7 +52,7 @@ public class PriceModelDefaultsTest
 			assertInstanceOf( Action.class, value );
 			
 			Action action = ( Action )value;
-			PriceUpdateContext context = new PriceUpdateContext( "test", 100.0D, 100.0D, 0.0025D, 0.05D, 1.0D, 1.0D, new Random( 42L ) );
+			MarketManager.PriceUpdateContext context = new MarketManager.PriceUpdateContext( "test", 100.0D, 100.0D, 0.0025D, 0.05D, 1.0D, 1.0D, new Random( 42L ) );
 			Object result = action.call( context );
 			
 			assertInstanceOf( Number.class, result );
