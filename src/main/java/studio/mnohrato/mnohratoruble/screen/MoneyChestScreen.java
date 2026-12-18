@@ -25,12 +25,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
+import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.container.MoneyChestContainer;
-import studio.mnohrato.mnohratoruble.util.MRBuild;
 
 public class MoneyChestScreen extends AbstractContainerScreen< MoneyChestContainer >
 {
-	private static final ResourceLocation TEXTURE = MRBuild.rl( "textures/gui/money_chest.png" );
+	private static final ResourceLocation TEXTURE = MnohratoRuble.rl( "textures/gui/money_chest.png" );
 	
 	public MoneyChestScreen( MoneyChestContainer container, Inventory inventory, Component title )
 	{

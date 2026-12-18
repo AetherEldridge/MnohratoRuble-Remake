@@ -29,11 +29,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.container.TradingTableContainer;
 import studio.mnohrato.mnohratoruble.market.TradeOffer;
 import studio.mnohrato.mnohratoruble.network.MRNetwork;
 import studio.mnohrato.mnohratoruble.network.TradeRequestPacket;
-import studio.mnohrato.mnohratoruble.util.MRBuild;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,37 +42,7 @@ import java.util.Optional;
 
 public class TradingTableScreen extends AbstractContainerScreen< TradingTableContainer >
 {
-	private static final ResourceLocation TEXTURE = MRBuild.rl( "textures/gui/trading_table.png" );
-	
-	private static final int VISIBLE_ENTRIES = 4;
-	private static final int ENTRY_HEIGHT = 25;
-	private static final int ENTRY_SPACING = 2;
-	private static final int ENTRY_STEP = ENTRY_HEIGHT + ENTRY_SPACING;
-	
-	private static final int LIST_X = 5;
-	private static final int LIST_Y = 15;
-	private static final int LIST_WIDTH = 102;
-	private static final int SCROLLBAR_X = 112;
-	private static final int SCROLLBAR_WIDTH = 8;
-	
-	private static final int CONTENT_X = 144;
-	private static final int CONTENT_WIDTH = 104;
-	private static final int SEARCH_Y = 14;
-	private static final int QUANTITY_Y = 38;
-	private static final int PRICE_Y = 62;
-	private static final int TOTAL_Y = 74;
-	private static final int BUTTON_Y = 92;
-	private static final int BUTTON_HEIGHT = 18;
-	
-	private static final int COLOR_TEXT = 0xFFFFFF;
-	private static final int COLOR_MUTED = 0xA0A0A0;
-	private static final int COLOR_PRICE = 0xFFFF80;
-	private static final int COLOR_BORDER = 0xFFFFFFFF;
-	private static final int COLOR_ROW_BG = 0x40000000;
-	private static final int COLOR_ROW_HOVER = 0x60FFFFFF;
-	private static final int COLOR_ROW_SELECTED = 0x806666FF;
-	private static final int COLOR_SCROLL_TRACK = 0x80333333;
-	private static final int COLOR_SCROLL_THUMB = 0xFFAAAAAA;
+	private static final ResourceLocation TEXTURE = MnohratoRuble.rl( "textures/gui/trading_table.png" );
 	
 	private final List< Integer > filteredOffers = new ArrayList<>( );
 	
@@ -102,9 +72,9 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		
 		this.searchBox = new EditBox(
 			this.font,
-			this.leftPos + CONTENT_X,
-			this.topPos + SEARCH_Y,
-			CONTENT_WIDTH,
+			this.leftPos + Consts.CONTENT_X,
+			this.topPos + Consts.SEARCH_Y,
+			Consts.CONTENT_WIDTH,
 			16,
 			Component.translatable( "gui.mnohratoruble.search" )
 		);
@@ -115,23 +85,23 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		
 		this.decreaseButton = Button
 			.builder( Component.literal( "-" ), button -> this.changeQuantity( -1 ) )
-			.bounds( this.leftPos + CONTENT_X, this.topPos + QUANTITY_Y, 16, 16 )
+			.bounds( this.leftPos + Consts.CONTENT_X, this.topPos + Consts.QUANTITY_Y, 16, 16 )
 			.build( );
 		this.increaseButton = Button
 			.builder( Component.literal( "+" ), button -> this.changeQuantity( 1 ) )
-			.bounds( this.leftPos + CONTENT_X + CONTENT_WIDTH - 16, this.topPos + QUANTITY_Y, 16, 16 )
+			.bounds( this.leftPos + Consts.CONTENT_X + Consts.CONTENT_WIDTH - 16, this.topPos + Consts.QUANTITY_Y, 16, 16 )
 			.build( );
 		this.addRenderableWidget( this.decreaseButton );
 		this.addRenderableWidget( this.increaseButton );
 		
-		int half = ( CONTENT_WIDTH - 4 ) / 2;
+		int half = ( Consts.CONTENT_WIDTH - 4 ) / 2;
 		this.buyButton = Button
 			.builder( Component.translatable( "gui.mnohratoruble.buy" ), button -> this.sendTrade( true ) )
-			.bounds( this.leftPos + CONTENT_X, this.topPos + BUTTON_Y, half, BUTTON_HEIGHT )
+			.bounds( this.leftPos + Consts.CONTENT_X, this.topPos + Consts.BUTTON_Y, half, Consts.BUTTON_HEIGHT )
 			.build( );
 		this.sellButton = Button
 			.builder( Component.translatable( "gui.mnohratoruble.sell" ), button -> this.sendTrade( false ) )
-			.bounds( this.leftPos + CONTENT_X + half + 4, this.topPos + BUTTON_Y, half, BUTTON_HEIGHT )
+			.bounds( this.leftPos + Consts.CONTENT_X + half + 4, this.topPos + Consts.BUTTON_Y, half, Consts.BUTTON_HEIGHT )
 			.build( );
 		this.addRenderableWidget( this.buyButton );
 		this.addRenderableWidget( this.sellButton );
@@ -146,11 +116,10 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		
 		this.filteredOffers.clear( );
 		for( int i = 0; i < offers.size( ); i++ )
-		{
-			if( this.matches( offers.get( i ), query ) ) this.filteredOffers.add( i );
-		}
+			if( this.matches( offers.get( i ), query ) )
+				this.filteredOffers.add( i );
 		
-		this.maxScroll = Math.max( 0, this.filteredOffers.size( ) - VISIBLE_ENTRIES );
+		this.maxScroll = Math.max( 0, this.filteredOffers.size( ) - Consts.VISIBLE_ENTRIES );
 		this.scrollOffset = Math.max( 0, Math.min( this.scrollOffset, this.maxScroll ) );
 		if( this.selectedOffer >= 0 && !this.filteredOffers.contains( this.selectedOffer ) ) this.selectedOffer = -1;
 	}
@@ -219,61 +188,61 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 	
 	private void renderEntries( @NotNull GuiGraphics guiGraphics, int mouseX, int mouseY )
 	{
-		int listX = this.leftPos + LIST_X;
-		int listY = this.topPos + LIST_Y;
+		int listX = this.leftPos + Consts.LIST_X;
+		int listY = this.topPos + Consts.LIST_Y;
 		int hoveredOffer = this.getOfferAt( mouseX, mouseY );
 		List< TradeOffer > offers = this.menu.getOffers( );
 		
 		if( this.filteredOffers.isEmpty( ) )
 		{
 			Component empty = Component.translatable( "gui.mnohratoruble.empty" );
-			guiGraphics.drawString( this.font, empty, listX + ( LIST_WIDTH - this.font.width( empty ) ) / 2, listY + 44, COLOR_MUTED, false );
+			guiGraphics.drawString( this.font, empty, listX + ( Consts.LIST_WIDTH - this.font.width( empty ) ) / 2, listY + 44, Consts.MUTED, false );
 		}
 		
-		for( int row = 0; row < VISIBLE_ENTRIES; row++ )
+		for( int row = 0; row < Consts.VISIBLE_ENTRIES; row++ )
 		{
 			int position = this.scrollOffset + row;
 			if( position >= this.filteredOffers.size( ) ) break;
 			
 			int offerIndex = this.filteredOffers.get( position );
 			TradeOffer offer = offers.get( offerIndex );
-			int rowY = listY + row * ENTRY_STEP;
+			int rowY = listY + row * Consts.ENTRY_STEP;
 			
-			int background = offerIndex == this.selectedOffer ? COLOR_ROW_SELECTED : offerIndex == hoveredOffer ? COLOR_ROW_HOVER : COLOR_ROW_BG;
-			guiGraphics.fill( listX, rowY, listX + LIST_WIDTH, rowY + ENTRY_HEIGHT, background );
+			int background = offerIndex == this.selectedOffer ? Consts.ROW_SELECTED : offerIndex == hoveredOffer ? Consts.ROW_HOVER : Consts.ROW_BG;
+			guiGraphics.fill( listX, rowY, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, background );
 			
 			if( offerIndex == this.selectedOffer )
 			{
-				guiGraphics.fill( listX, rowY, listX + LIST_WIDTH, rowY + 1, COLOR_BORDER );
-				guiGraphics.fill( listX, rowY + ENTRY_HEIGHT - 1, listX + LIST_WIDTH, rowY + ENTRY_HEIGHT, COLOR_BORDER );
-				guiGraphics.fill( listX, rowY, listX + 1, rowY + ENTRY_HEIGHT, COLOR_BORDER );
-				guiGraphics.fill( listX + LIST_WIDTH - 1, rowY, listX + LIST_WIDTH, rowY + ENTRY_HEIGHT, COLOR_BORDER );
+				guiGraphics.fill( listX, rowY, listX + Consts.LIST_WIDTH, rowY + 1, Consts.BORDER );
+				guiGraphics.fill( listX, rowY + Consts.ENTRY_HEIGHT - 1, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
+				guiGraphics.fill( listX, rowY, listX + 1, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
+				guiGraphics.fill( listX + Consts.LIST_WIDTH - 1, rowY, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
 			}
 			
 			guiGraphics.renderItem( offer.stack( ), listX + 2, rowY + 4 );
-			String name = this.font.plainSubstrByWidth( offer.stack( ).getHoverName( ).getString( ), LIST_WIDTH - 24 );
-			guiGraphics.drawString( this.font, name, listX + 20, rowY + 8, COLOR_TEXT, false );
+			String name = this.font.plainSubstrByWidth( offer.stack( ).getHoverName( ).getString( ), Consts.LIST_WIDTH - 24 );
+			guiGraphics.drawString( this.font, name, listX + 20, rowY + 8, Consts.TEXT, false );
 		}
 		
-		int trackX = this.leftPos + SCROLLBAR_X;
-		int trackHeight = VISIBLE_ENTRIES * ENTRY_STEP - ENTRY_SPACING;
-		guiGraphics.fill( trackX, listY, trackX + SCROLLBAR_WIDTH, listY + trackHeight, COLOR_SCROLL_TRACK );
+		int trackX = this.leftPos + Consts.SCROLLBAR_X;
+		int trackHeight = Consts.VISIBLE_ENTRIES * Consts.ENTRY_STEP - Consts.ENTRY_SPACING;
+		guiGraphics.fill( trackX, listY, trackX + Consts.SCROLLBAR_WIDTH, listY + trackHeight, Consts.SCROLL_TRACK );
 		
 		if( this.maxScroll > 0 )
 		{
-			int thumbHeight = Math.max( 16, trackHeight * VISIBLE_ENTRIES / this.filteredOffers.size( ) );
+			int thumbHeight = Math.max( 16, trackHeight * Consts.VISIBLE_ENTRIES / this.filteredOffers.size( ) );
 			int thumbY = listY + ( trackHeight - thumbHeight ) * this.scrollOffset / this.maxScroll;
-			guiGraphics.fill( trackX, thumbY, trackX + SCROLLBAR_WIDTH, thumbY + thumbHeight, COLOR_SCROLL_THUMB );
+			guiGraphics.fill( trackX, thumbY, trackX + Consts.SCROLLBAR_WIDTH, thumbY + thumbHeight, Consts.SCROLL_THUMB );
 		}
 	}
 	
 	private void renderInfo( @NotNull GuiGraphics guiGraphics )
 	{
 		String quantityText = Integer.toString( this.quantity );
-		int quantityX = this.leftPos + CONTENT_X + ( CONTENT_WIDTH - this.font.width( quantityText ) ) / 2;
-		guiGraphics.drawString( this.font, quantityText, quantityX, this.topPos + QUANTITY_Y + 4, COLOR_TEXT, true );
+		int quantityX = this.leftPos + Consts.CONTENT_X + ( Consts.CONTENT_WIDTH - this.font.width( quantityText ) ) / 2;
+		guiGraphics.drawString( this.font, quantityText, quantityX, this.topPos + Consts.QUANTITY_Y + 4, Consts.TEXT, true );
 		
-		int centerX = this.leftPos + CONTENT_X + CONTENT_WIDTH / 2;
+		int centerX = this.leftPos + Consts.CONTENT_X + Consts.CONTENT_WIDTH / 2;
 		List< TradeOffer > offers = this.menu.getOffers( );
 		if( this.selectedOffer >= 0 && this.selectedOffer < offers.size( ) )
 		{
@@ -281,13 +250,13 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 			Component unitText = Component.translatable( "gui.mnohratoruble.unit_price", formatPrice( unitPrice ) );
 			Component totalText = Component.translatable( "gui.mnohratoruble.total_price", formatPrice( ( long )unitPrice * this.quantity ) );
 			
-			guiGraphics.drawString( this.font, unitText, centerX - this.font.width( unitText ) / 2, this.topPos + PRICE_Y, COLOR_PRICE, false );
-			guiGraphics.drawString( this.font, totalText, centerX - this.font.width( totalText ) / 2, this.topPos + TOTAL_Y, COLOR_PRICE, false );
+			guiGraphics.drawString( this.font, unitText, centerX - this.font.width( unitText ) / 2, this.topPos + Consts.PRICE_Y, Consts.PRICE, false );
+			guiGraphics.drawString( this.font, totalText, centerX - this.font.width( totalText ) / 2, this.topPos + Consts.TOTAL_Y, Consts.PRICE, false );
 		}
 		else
 		{
 			Component noSelection = Component.translatable( "gui.mnohratoruble.no_selection" );
-			guiGraphics.drawString( this.font, noSelection, centerX - this.font.width( noSelection ) / 2, this.topPos + PRICE_Y, COLOR_MUTED, false );
+			guiGraphics.drawString( this.font, noSelection, centerX - this.font.width( noSelection ) / 2, this.topPos + Consts.PRICE_Y, Consts.MUTED, false );
 		}
 	}
 	
@@ -307,16 +276,16 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 	
 	private int getOfferAt( double mouseX, double mouseY )
 	{
-		int listX = this.leftPos + LIST_X;
-		int listY = this.topPos + LIST_Y;
+		int listX = this.leftPos + Consts.LIST_X;
+		int listY = this.topPos + Consts.LIST_Y;
 		
 		double localX = mouseX - listX;
 		double localY = mouseY - listY;
-		if( localX < 0 || localX >= LIST_WIDTH || localY < 0 ) return -1;
+		if( localX < 0 || localX >= Consts.LIST_WIDTH || localY < 0 ) return -1;
 		
-		int row = ( int )( localY / ENTRY_STEP );
-		if( row < 0 || row >= VISIBLE_ENTRIES ) return -1;
-		if( localY - row * ENTRY_STEP >= ENTRY_HEIGHT ) return -1;
+		int row = ( int )( localY / Consts.ENTRY_STEP );
+		if( row < 0 || row >= Consts.VISIBLE_ENTRIES ) return -1;
+		if( localY - row * Consts.ENTRY_STEP >= Consts.ENTRY_HEIGHT ) return -1;
 		
 		int position = this.scrollOffset + row;
 		if( position >= this.filteredOffers.size( ) ) return -1;
@@ -347,11 +316,11 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 	@Override
 	public boolean mouseScrolled( double mouseX, double mouseY, double delta )
 	{
-		int listX = this.leftPos + LIST_X;
-		int listY = this.topPos + LIST_Y;
-		int listHeight = VISIBLE_ENTRIES * ENTRY_STEP - ENTRY_SPACING;
+		int listX = this.leftPos + Consts.LIST_X;
+		int listY = this.topPos + Consts.LIST_Y;
+		int listHeight = Consts.VISIBLE_ENTRIES * Consts.ENTRY_STEP - Consts.ENTRY_SPACING;
 		
-		if( mouseX >= listX && mouseX < listX + LIST_WIDTH && mouseY >= listY && mouseY < listY + listHeight )
+		if( mouseX >= listX && mouseX < listX + Consts.LIST_WIDTH && mouseY >= listY && mouseY < listY + listHeight )
 		{
 			int step = ( int )Math.signum( delta );
 			if( step != 0 )
@@ -383,5 +352,39 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 	private static String formatPrice( long price )
 	{
 		return String.format( Locale.ROOT, "%,d", price );
+	}
+	
+	public static class Consts
+	{
+		public static final int TEXT = 0xFFFFFF;
+		public static final int MUTED = 0xA0A0A0;
+		public static final int PRICE = 0xFFFF80;
+		public static final int BORDER = 0xFFFFFFFF;
+		public static final int ROW_BG = 0x40000000;
+		public static final int ROW_HOVER = 0x60FFFFFF;
+		public static final int ROW_SELECTED = 0x806666FF;
+		public static final int SCROLL_TRACK = 0x80333333;
+		public static final int SCROLL_THUMB = 0xFFAAAAAA;
+		
+		public static final int VISIBLE_ENTRIES = 4;
+		
+		public static final int ENTRY_HEIGHT = 25;
+		public static final int ENTRY_SPACING = 2;
+		public static final int ENTRY_STEP = 27;
+		
+		public static final int LIST_X = 5;
+		public static final int LIST_Y = 15;
+		public static final int LIST_WIDTH = 102;
+		
+		public static final int SCROLLBAR_X = 112;
+		public static final int SCROLLBAR_WIDTH = 8;
+		public static final int CONTENT_X = 144;
+		public static final int CONTENT_WIDTH = 104;
+		public static final int SEARCH_Y = 14;
+		public static final int QUANTITY_Y = 38;
+		public static final int PRICE_Y = 62;
+		public static final int TOTAL_Y = 74;
+		public static final int BUTTON_Y = 92;
+		public static final int BUTTON_HEIGHT = 18;
 	}
 }

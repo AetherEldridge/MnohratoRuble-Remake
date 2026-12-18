@@ -18,10 +18,15 @@
 package studio.mnohrato.mnohratoruble;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import studio.mnohrato.mnohratoruble.config.MRTOMLConfig;
@@ -42,5 +47,23 @@ public class MnohratoRuble
 		MRRegisterer.register( modEventBus );
 		MRNetwork.register( );
 		ctx.registerConfig( ModConfig.Type.COMMON, MRTOMLConfig.spec( ), MRTOMLConfig.PATH );
+	}
+	
+	@NotNull
+	public static ResourceLocation rl( String path )
+	{
+		return ResourceLocation.fromNamespaceAndPath( MOD_ID, path );
+	}
+	
+	@NotNull
+	public static < B > DeferredRegister< B > dr( IForgeRegistry< B > reg )
+	{
+		return DeferredRegister.create( reg, MOD_ID );
+	}
+	
+	@NotNull
+	public static < S > DeferredRegister< S > dr( ResourceKey< Registry< S > > registry )
+	{
+		return DeferredRegister.create( registry, MOD_ID );
 	}
 }

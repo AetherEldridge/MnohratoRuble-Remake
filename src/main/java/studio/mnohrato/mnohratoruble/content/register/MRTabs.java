@@ -25,14 +25,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
+import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.item.MoneyItem;
-import studio.mnohrato.mnohratoruble.util.MRBuild;
 
 import java.util.function.Consumer;
 
 public class MRTabs
 {
-	public static final DeferredRegister< CreativeModeTab > TABS = MRBuild.dr( Registries.CREATIVE_MODE_TAB );
+	public static final DeferredRegister< CreativeModeTab > TABS = MnohratoRuble.dr( Registries.CREATIVE_MODE_TAB );
 	
 	public static final RegistryObject< CreativeModeTab > MNOHRATO_RUBLE_TAB = TABS.register(
 		"mnohrato_ruble_tab",

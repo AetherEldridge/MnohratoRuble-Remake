@@ -23,16 +23,16 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
+import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.item.MoneyChestItem;
 import studio.mnohrato.mnohratoruble.content.item.MoneyItem;
-import studio.mnohrato.mnohratoruble.util.MRBuild;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class MRItems
 {
-	public static final DeferredRegister< Item > ITEMS = MRBuild.dr( ForgeRegistries.ITEMS );
+	public static final DeferredRegister< Item > ITEMS = MnohratoRuble.dr( ForgeRegistries.ITEMS );
 	
 	public static final Map< MoneyItem.Denomination, RegistryObject< MoneyItem > > MONEY = regMoney( );
 	public static final RegistryObject< MoneyChestItem > MONEY_CHEST = ITEMS.register( "money_chest", MoneyChestItem::new );

@@ -24,12 +24,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.block.TradingTableBlock;
-import studio.mnohrato.mnohratoruble.util.MRBuild;
 
 public class MRBlocks
 {
-	public static final DeferredRegister< Block > BLOCKS = MRBuild.dr( ForgeRegistries.BLOCKS );
+	public static final DeferredRegister< Block > BLOCKS = MnohratoRuble.dr( ForgeRegistries.BLOCKS );
 	
 	public static final RegistryObject< TradingTableBlock > TRADING_TABLE = BLOCKS.register(
 		"trading_table",

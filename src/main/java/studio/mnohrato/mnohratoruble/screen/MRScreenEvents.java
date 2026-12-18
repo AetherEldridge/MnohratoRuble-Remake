@@ -37,7 +37,6 @@ public class MRScreenEvents
 	public static void clientSetup( @NotNull FMLClientSetupEvent event )
 	{
 		event.enqueueWork( ( ) -> {
-			// Screens register
 			MenuScreens.register( MRContainers.MONEY_CHEST.get( ), MoneyChestScreen::new );
 			MenuScreens.register( MRContainers.TRADING_TABLE.get( ), TradingTableScreen::new );
 		} );
