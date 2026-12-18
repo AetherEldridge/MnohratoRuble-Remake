@@ -38,7 +38,6 @@ import studio.mnohrato.mnohratoruble.network.TradeRequestPacket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 public class TradingTableScreen extends AbstractContainerScreen< TradingTableContainer >
 {
@@ -262,16 +261,7 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 	
 	private void renderOfferTooltip( @NotNull GuiGraphics guiGraphics, int offerIndex, int mouseX, int mouseY )
 	{
-		TradeOffer offer = this.menu.getOffers( ).get( offerIndex );
-		List< Component > tooltip = new ArrayList<>( );
-		tooltip.add( offer.stack( ).getHoverName( ) );
-		tooltip.add( Component.translatable( "gui.mnohratoruble.current_price", formatPrice( this.menu.getPrice( offerIndex ) ) ) );
-		
-		if( offer.canBuy( ) && offer.canSell( ) ) tooltip.add( Component.translatable( "gui.mnohratoruble.can_buy_and_sell" ) );
-		else if( offer.canBuy( ) ) tooltip.add( Component.translatable( "gui.mnohratoruble.can_buy" ) );
-		else if( offer.canSell( ) ) tooltip.add( Component.translatable( "gui.mnohratoruble.can_sell" ) );
-		
-		guiGraphics.renderTooltip( this.font, tooltip, Optional.empty( ), mouseX, mouseY );
+		guiGraphics.renderTooltip( this.font, this.menu.getOffers( ).get( offerIndex ).stack( ), mouseX, mouseY );
 	}
 	
 	private int getOfferAt( double mouseX, double mouseY )
