@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mnohratoruble:ruble_2"
+    },
+    {
+      "item": "mnohratoruble:ruble_2"
+    },
+    {
+      "item": "mnohratoruble:ruble_2"
+    },
+    {
+      "item": "mnohratoruble:ruble_2"
+    },
+    {
+      "item": "mnohratoruble:ruble_2"
+    }
+  ],
+  "result": {
+    "item": "mnohratoruble:ruble_10",
+    "count": 1
+  }
+}
