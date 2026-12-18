@@ -24,79 +24,46 @@ import java.util.Random;
  * are intentionally simple so the closure can read them as Groovy properties, for example
  * {@code context.currentPrice}.
  */
-public class PriceUpdateContext
+public record PriceUpdateContext(
+	String tradeId,
+	double currentPrice,
+	double meanPrice,
+	double variance,
+	double meanReversion,
+	double deltaTime,
+	double minimumPrice,
+	Random random
+)
 {
-	private final String tradeId;
-	private final double currentPrice;
-	private final double meanPrice;
-	private final double variance;
-	private final double meanReversion;
-	private final double deltaTime;
-	private final double minimumPrice;
-	private final Random random;
 	
-	public PriceUpdateContext(
-		String tradeId,
-		double currentPrice,
-		double meanPrice,
-		double variance,
-		double meanReversion,
-		double deltaTime,
-		double minimumPrice,
-		Random random
-	)
-	{
-		this.tradeId = tradeId;
-		this.currentPrice = currentPrice;
-		this.meanPrice = meanPrice;
-		this.variance = variance;
-		this.meanReversion = meanReversion;
-		this.deltaTime = deltaTime;
-		this.minimumPrice = minimumPrice;
-		this.random = random;
-	}
-	
-	public String getTradeId( )
-	{
-		return tradeId;
-	}
-	
-	public double getCurrentPrice( )
-	{
-		return currentPrice;
-	}
 	
 	/** The base price from entries.json. */
-	public double getMeanPrice( )
+	@Override
+	public double meanPrice( )
 	{
 		return meanPrice;
 	}
 	
 	/** Per-update variance, relative to the current price for the default model. */
-	public double getVariance( )
+	@Override
+	public double variance( )
 	{
 		return variance;
 	}
 	
 	/** Fraction of the gap to the mean price that should be closed by one update. */
-	public double getMeanReversion( )
+	@Override
+	public double meanReversion( )
 	{
 		return meanReversion;
 	}
 	
 	/** 1.0 for a normal update; larger when several intervals were skipped. */
-	public double getDeltaTime( )
+	@Override
+	public double deltaTime( )
 	{
 		return deltaTime;
 	}
 	
-	public double getMinimumPrice( )
-	{
-		return minimumPrice;
-	}
 	
-	public Random getRandom( )
-	{
-		return random;
-	}
 }
