@@ -57,3 +57,7 @@ gradlew build
 如今根据相关文档，或根据 AI 的示例代码学习了不少知识，而且随着 AI 编程的成本降低，我终于有能力收拾这烂摊子，把这个项目重写一遍。
 
 然而，构思设计，游戏体验上的缺点仍然难以掩盖。这个项目终究不太适合被更大的项目使用，但如果您对此项目感兴趣，我仍然会非常感激！
+
+## 关联项目
+
+- [Minecraft Groovy Config](https://github.com/AetherEldridge/MinecraftGroovyConfig)

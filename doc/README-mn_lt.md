@@ -70,3 +70,7 @@ nąknec mogú pazobrаćse s etom brdakom s pomǫżom II, e perępisać projekt 
 
 Vsýž, trudnow skrtyć nędąstatký v desinę e ihrvom opytí poprédnemu. Etó projekt vréd lj pądjdit dla izpoljzvaniji v
 krupoi projektах, avra esl ono vam interesno, ie byú ošň blgodarno vse ravnow!
+
+## Svezannó projekt
+
+- [Minecraft Groovy Config](https://github.com/AetherEldridge/MinecraftGroovyConfig)

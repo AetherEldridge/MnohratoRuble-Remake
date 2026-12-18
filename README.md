@@ -10,7 +10,7 @@
 
 [![English](https://img.shields.io/badge/English-blue)](doc/README-en_us.md)
 [![Русский Язык](https://img.shields.io/badge/Русский%20Язык-lightblue)](doc/README-ru_ru.md)
-[![汉语](https://img.shields.io/badge/汉语-orange)](doc/README-zh_cn.md)
+[![汉语](https://img.shields.io/badge/汉语-yellow)](doc/README-zh_cn.md)
 
-[![Mnohratoskom Jazkí](https://img.shields.io/badge/Mnohratoskom%20Jazkí-pink)](doc/README-mn_lt.md)
-[![Мноґратоском Јазкиь](https://img.shields.io/badge/Мноґратоском%20Јазкиь-magenta)](doc/README-mn_cy.md)
+[![Mnohratoskó Jazyk](https://img.shields.io/badge/Mnohratoskó%20Jazyk-pink)](doc/README-mn_lt.md)
+[![Мноґратоскоь Јазык](https://img.shields.io/badge/Мноґратоскоь%20Јазык-purple)](doc/README-mn_cy.md)

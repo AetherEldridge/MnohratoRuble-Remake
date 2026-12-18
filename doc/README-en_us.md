@@ -64,3 +64,7 @@ I finally have the ability to clean up this mess and rewrite the project.
 
 However, shortcomings in design and gameplay still can't be hidden. This project isn't really suitable for larger
 projects, but if you're interested in it, I would still be very grateful!
+
+## Related Project
+
+- [Minecraft Groovy Config](https://github.com/AetherEldridge/MinecraftGroovyConfig)
