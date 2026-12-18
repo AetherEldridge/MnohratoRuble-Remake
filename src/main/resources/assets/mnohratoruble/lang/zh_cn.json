@@ -46,7 +46,7 @@
   "command.mnohratoruble.trade.invalid_nbt": "交易条目 '%s' 的 NBT 无法解析",
   "command.mnohratoruble.trade.invalid_price": "基准价格 '%s' 无效，必须是有限的非负数",
   "command.mnohratoruble.trade.list_empty": "当前没有任何交易条目",
-  "command.mnohratoruble.trade.line": "%s：物品=%s，基准价格=%s，可购买=%s，可出售=%s，NBT=%s",
+  "command.mnohratoruble.trade.line": "%s：\n  物品: %s，\n  基准价格: %s，\n  可购买: %s，\n  可出售: %s，\n  NBT: %s",
   "command.mnohratoruble.prices.unavailable": "市场尚未加载或没有可更新的交易条目",
   "command.mnohratoruble.prices.reset_all": "已将 %s 条交易的当前价格重置为基准价格",
   "command.mnohratoruble.prices.reset_one": "已将交易条目 '%s' 的当前价格重置为基准价格",
