@@ -17,17 +17,26 @@
 
 package studio.mnohrato.mnohratoruble.screen;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import studio.mnohrato.mnohratoruble.MnohratoRuble;
 import studio.mnohrato.mnohratoruble.content.container.TradingTableContainer;
@@ -195,7 +204,7 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		if( this.filteredOffers.isEmpty( ) )
 		{
 			Component empty = Component.translatable( "gui.mnohratoruble.empty" );
-			guiGraphics.drawString( this.font, empty, listX + ( Consts.LIST_WIDTH - this.font.width( empty ) ) / 2, listY + 44, Consts.MUTED, false );
+			guiGraphics.drawString( this.font, empty, listX + ( Consts.LIST_WIDTH - this.font.width( empty ) ) / 2, listY + 44, Colors.MUTED, false );
 		}
 		
 		for( int row = 0; row < Consts.VISIBLE_ENTRIES; row++ )
@@ -207,39 +216,73 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 			TradeOffer offer = offers.get( offerIndex );
 			int rowY = listY + row * Consts.ENTRY_STEP;
 			
-			int background = offerIndex == this.selectedOffer ? Consts.ROW_SELECTED : offerIndex == hoveredOffer ? Consts.ROW_HOVER : Consts.ROW_BG;
+			int background = offerIndex == this.selectedOffer ? Colors.ROW_SELECTED : offerIndex == hoveredOffer ? Colors.ROW_HOVER : Colors.ROW_BG;
 			guiGraphics.fill( listX, rowY, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, background );
 			
 			if( offerIndex == this.selectedOffer )
 			{
-				guiGraphics.fill( listX, rowY, listX + Consts.LIST_WIDTH, rowY + 1, Consts.BORDER );
-				guiGraphics.fill( listX, rowY + Consts.ENTRY_HEIGHT - 1, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
-				guiGraphics.fill( listX, rowY, listX + 1, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
-				guiGraphics.fill( listX + Consts.LIST_WIDTH - 1, rowY, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Consts.BORDER );
+				guiGraphics.fill( listX, rowY, listX + Consts.LIST_WIDTH, rowY + 1, Colors.BORDER );
+				guiGraphics.fill( listX, rowY + Consts.ENTRY_HEIGHT - 1, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Colors.BORDER );
+				guiGraphics.fill( listX, rowY, listX + 1, rowY + Consts.ENTRY_HEIGHT, Colors.BORDER );
+				guiGraphics.fill( listX + Consts.LIST_WIDTH - 1, rowY, listX + Consts.LIST_WIDTH, rowY + Consts.ENTRY_HEIGHT, Colors.BORDER );
 			}
 			
-			guiGraphics.renderItem( offer.stack( ), listX + 2, rowY + 4 );
+			ItemStack item = offer.stack( );
+			if( !item.isEmpty( ) )
+			{
+				BakedModel bakedmodel = this.minecraft.getItemRenderer( ).getModel( item, minecraft.level, minecraft.player, 0 );
+				guiGraphics.pose( ).pushPose( );
+				guiGraphics.pose( ).translate( listX + 10f, rowY + 8f, 150f );
+				try
+				{
+					guiGraphics.pose( ).mulPoseMatrix( ( new Matrix4f( ) ).scaling( 1f, -1f, 1f ) );
+					guiGraphics.pose( ).scale( 12f, 12f, 12f );
+					
+					boolean flag = !bakedmodel.usesBlockLight( );
+					if( flag ) Lighting.setupForFlatItems( );
+					
+					this.minecraft
+						.getItemRenderer( )
+						.render( item, ItemDisplayContext.GUI, false, guiGraphics.pose( ), guiGraphics.bufferSource( ), 15728880, OverlayTexture.NO_OVERLAY, bakedmodel );
+					guiGraphics.flush( );
+					if( flag ) Lighting.setupFor3DItems( );
+				}
+				catch( Throwable throwable )
+				{
+					CrashReport crashreport = CrashReport.forThrowable( throwable, "Rendering item" );
+					CrashReportCategory crashreportcategory = crashreport.addCategory( "Item being rendered" );
+					crashreportcategory.setDetail( "Item Type", ( ) -> String.valueOf( item.getItem( ) ) );
+					crashreportcategory.setDetail( "Registry Name", ( ) -> String.valueOf( ForgeRegistries.ITEMS.getKey( item.getItem( ) ) ) );
+					crashreportcategory.setDetail( "Item Damage", ( ) -> String.valueOf( item.getDamageValue( ) ) );
+					crashreportcategory.setDetail( "Item NBT", ( ) -> String.valueOf( item.getTag( ) ) );
+					crashreportcategory.setDetail( "Item Foil", ( ) -> String.valueOf( item.hasFoil( ) ) );
+					throw new ReportedException( crashreport );
+				}
+				guiGraphics.pose( ).popPose( );
+			}
+			
 			String name = this.font.plainSubstrByWidth( offer.stack( ).getHoverName( ).getString( ), Consts.LIST_WIDTH - 24 );
-			guiGraphics.drawString( this.font, name, listX + 20, rowY + 8, Consts.TEXT, false );
+			guiGraphics.drawString( this.font, name, listX + 20, rowY + 4, Colors.TEXT, false );
 		}
 		
 		int trackX = this.leftPos + Consts.SCROLLBAR_X;
 		int trackHeight = Consts.VISIBLE_ENTRIES * Consts.ENTRY_STEP - Consts.ENTRY_SPACING;
-		guiGraphics.fill( trackX, listY, trackX + Consts.SCROLLBAR_WIDTH, listY + trackHeight, Consts.SCROLL_TRACK );
+		guiGraphics.fill( trackX, listY, trackX + Consts.SCROLLBAR_WIDTH, listY + trackHeight, Colors.SCROLL_TRACK );
 		
 		if( this.maxScroll > 0 )
 		{
 			int thumbHeight = Math.max( 16, trackHeight * Consts.VISIBLE_ENTRIES / this.filteredOffers.size( ) );
 			int thumbY = listY + ( trackHeight - thumbHeight ) * this.scrollOffset / this.maxScroll;
-			guiGraphics.fill( trackX, thumbY, trackX + Consts.SCROLLBAR_WIDTH, thumbY + thumbHeight, Consts.SCROLL_THUMB );
+			guiGraphics.fill( trackX, thumbY, trackX + Consts.SCROLLBAR_WIDTH, thumbY + thumbHeight, Colors.SCROLL_THUMB );
 		}
 	}
+	
 	
 	private void renderInfo( @NotNull GuiGraphics guiGraphics )
 	{
 		String quantityText = Integer.toString( this.quantity );
 		int quantityX = this.leftPos + Consts.CONTENT_X + ( Consts.CONTENT_WIDTH - this.font.width( quantityText ) ) / 2;
-		guiGraphics.drawString( this.font, quantityText, quantityX, this.topPos + Consts.QUANTITY_Y + 4, Consts.TEXT, true );
+		guiGraphics.drawString( this.font, quantityText, quantityX, this.topPos + Consts.QUANTITY_Y + 4, Colors.TEXT, true );
 		
 		int centerX = this.leftPos + Consts.CONTENT_X + Consts.CONTENT_WIDTH / 2;
 		List< TradeOffer > offers = this.menu.getOffers( );
@@ -249,13 +292,13 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 			Component unitText = Component.translatable( "gui.mnohratoruble.unit_price", formatPrice( unitPrice ) );
 			Component totalText = Component.translatable( "gui.mnohratoruble.total_price", formatPrice( ( long )unitPrice * this.quantity ) );
 			
-			guiGraphics.drawString( this.font, unitText, centerX - this.font.width( unitText ) / 2, this.topPos + Consts.PRICE_Y, Consts.PRICE, false );
-			guiGraphics.drawString( this.font, totalText, centerX - this.font.width( totalText ) / 2, this.topPos + Consts.TOTAL_Y, Consts.PRICE, false );
+			guiGraphics.drawString( this.font, unitText, centerX - this.font.width( unitText ) / 2, this.topPos + Consts.PRICE_Y, Colors.PRICE, false );
+			guiGraphics.drawString( this.font, totalText, centerX - this.font.width( totalText ) / 2, this.topPos + Consts.TOTAL_Y, Colors.PRICE, false );
 		}
 		else
 		{
 			Component noSelection = Component.translatable( "gui.mnohratoruble.no_selection" );
-			guiGraphics.drawString( this.font, noSelection, centerX - this.font.width( noSelection ) / 2, this.topPos + Consts.PRICE_Y, Consts.MUTED, false );
+			guiGraphics.drawString( this.font, noSelection, centerX - this.font.width( noSelection ) / 2, this.topPos + Consts.PRICE_Y, Colors.MUTED, false );
 		}
 	}
 	
@@ -313,10 +356,7 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		if( mouseX >= listX && mouseX < listX + Consts.LIST_WIDTH && mouseY >= listY && mouseY < listY + listHeight )
 		{
 			int step = ( int )Math.signum( delta );
-			if( step != 0 )
-			{
-				this.scrollOffset = Math.max( 0, Math.min( this.maxScroll, this.scrollOffset - step ) );
-			}
+			if( step != 0 ) this.scrollOffset = Math.max( 0, Math.min( this.maxScroll, this.scrollOffset - step ) );
 			return true;
 		}
 		return super.mouseScrolled( mouseX, mouseY, delta );
@@ -344,7 +384,7 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		return String.format( Locale.ROOT, "%,d", price );
 	}
 	
-	public static class Consts
+	public static class Colors
 	{
 		public static final int TEXT = 0xFFFFFF;
 		public static final int MUTED = 0xA0A0A0;
@@ -355,12 +395,15 @@ public class TradingTableScreen extends AbstractContainerScreen< TradingTableCon
 		public static final int ROW_SELECTED = 0x806666FF;
 		public static final int SCROLL_TRACK = 0x80333333;
 		public static final int SCROLL_THUMB = 0xFFAAAAAA;
+	}
+	
+	public static class Consts
+	{
+		public static final int VISIBLE_ENTRIES = 6;
 		
-		public static final int VISIBLE_ENTRIES = 4;
-		
-		public static final int ENTRY_HEIGHT = 25;
-		public static final int ENTRY_SPACING = 2;
-		public static final int ENTRY_STEP = 27;
+		public static final int ENTRY_HEIGHT = 17;
+		public static final int ENTRY_SPACING = 1;
+		public static final int ENTRY_STEP = 18;
 		
 		public static final int LIST_X = 5;
 		public static final int LIST_Y = 15;
