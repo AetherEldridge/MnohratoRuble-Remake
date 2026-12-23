@@ -220,7 +220,7 @@ minimumPrice = 1.0
 - 虚线箭头表示下一个参数可选，命令在当前位置已经完整。
 
 ```mermaid
-%%如果此图表没有渲染，请将此处代码复制到其他渲染器打开。%%
+%%如果此图表没有渲染，请将此处代码复制到其他 Mermaid 渲染器打开。%%
 flowchart LR
     mnohratoruble([mnohratoruble])
     prices([prices])

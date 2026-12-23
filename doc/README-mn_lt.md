@@ -24,7 +24,7 @@ Etó mod dą prostó sistem ekonomikalnó, osnvannó tlko ną prédmetax.
 Netsuć učebnikov ną izkusstvennyx jazkax, avra vy mogutj pročtać versie ną druhom.
 
 - Engliskó: [Tutorial](tutorial-en_us.md)
-- Rússkó: [Учебник](tutorial-ru_ru.md)
+- Rússkó: [Руководство](tutorial-ru_ru.md)
 - Xitaiskó: [教程](tutorial-zh_cn.md)
 
 ## Sǫvmestimosć

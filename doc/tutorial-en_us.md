@@ -231,7 +231,7 @@ is needed.
 
 
 ```mermaid
-%%If this graph doesn't render, please copy this code and open it in another renderer.%%
+%%If this graph doesn't render, please copy this code and open it in another Mermaid renderer.%%
 flowchart LR
     mnohratoruble([mnohratoruble])
     prices([prices])
