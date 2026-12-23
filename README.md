@@ -2,7 +2,7 @@
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-green)
 ![Loader](https://img.shields.io/badge/Forge-47.4.20-orange)
-![License](https://img.shields.io/badge/License-LGPLv3+-yellow)
+![License](https://img.shields.io/badge/License-GPLv3+-yellow)
 ![Groovy](https://img.shields.io/badge/Groovy-6+-purple)
 ![MinecraftGroovyConfig](https://img.shields.io/badge/Minecraft%20Groovy%20Config-0.3.build+-magenta)
 
